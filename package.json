@@ -1,0 +1,13 @@
+{
+  "name": "dsa-dojo",
+  "private": true,
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "dev": "pnpm --filter @dsa-dojo/web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "validate-content": "pnpm --filter @dsa-dojo/content validate"
+  }
+}
