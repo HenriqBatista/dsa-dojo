@@ -1,2 +1,2 @@
-export * from "./types";
-export { compare } from "./compare";
+export { compare } from './compare';
+export * from './types';
