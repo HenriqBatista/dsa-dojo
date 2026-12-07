@@ -1,13 +1,21 @@
 {
   "name": "dsa-dojo",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@12.8.1",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "pnpm --filter @dsa-dojo/web dev",
     "build": "pnpm -r build",
-    "lint": "pnpm -r lint",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
     "validate-content": "pnpm --filter @dsa-dojo/content validate"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.0"
   }
 }

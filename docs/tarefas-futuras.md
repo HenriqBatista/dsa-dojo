@@ -1,0 +1,68 @@
+# Tarefas futuras
+
+Lista de funcionalidades do DSA Dojo, na ordem das fases. Cada fase vira um PR (ou poucos). Última
+revisão em 07/12/2026.
+
+**Legenda**
+
+- ✅ **Pronto**: funciona de ponta a ponta.
+- 🟡 **Base pronta**: já existe a estrutura (schema, tipos, testes), mas falta a parte visível.
+- ⬜ **A fazer**: ainda não tem nada implementado.
+
+---
+
+## Fase 0: Base
+
+- ✅ **Monorepo** pnpm + uv, com `apps/web`, `apps/api`, `packages/runner` e `packages/content`.
+- ✅ **Qualidade**: Biome, Vitest, ruff e pytest. CI no GitHub Actions (`ci-web`, `ci-api`).
+- ✅ **Instruções para agentes** (`AGENTS.md` + `CLAUDE.md`), ADRs e este roadmap.
+- 🟡 **Schema do conteúdo** (Zod) e comparadores do runner, com testes. Ainda não há problemas.
+
+## Antes da F1: design
+
+- ⬜ **PRODUCT.md e DESIGN.md** em `apps/web`, gerados com `/impeccable init`. Opcional: explorar a
+  tela de problema no Claude Design antes.
+
+## Fase 1: Vertical slice (Two Sum de ponta a ponta)
+
+- ⬜ **Conteúdo do Two Sum**: enunciado, raciocínio guiado, testes, starters e soluções em TS e Python.
+- ⬜ **`validate-content` executa as soluções** de referência contra os testes.
+- ⬜ **Runner de TS/JS** em Web Worker (sucrase), com console capturado, erro com linha, diff e timeout.
+- ⬜ **Runner de Python** com Pyodide (lazy, em cache).
+- ⬜ **Tela de problema**: abas Enunciado / Raciocínio / Soluções / Histórico, Monaco, console e testes,
+  botões Rodar e Submeter.
+- ⬜ **Progresso local** (localStorage), até a API existir.
+- ⬜ **ADR** da biblioteca de dados no cliente e do shadcn/ui.
+
+## Fase 2: API, login e progresso
+
+- ⬜ **Postgres** com SQLModel e Alembic (`users`, `problem_progress`, `submissions`, `tutor_messages`).
+- ⬜ **Login com GitHub** (Authlib), allowlist e cookie JWT; rewrite `/api/*` no Next.
+- ⬜ **Progresso e submissões** na API (status, passos e dicas usados, tempo).
+- ⬜ **Fila de revisão** (3 dias com ajuda, 7 sem) e a tela `/review`.
+
+## Fase 3: Tutor de IA (implementado pelo Henrique)
+
+- ⬜ **Esqueleto e testes** de `app/llm` e `app/tutor`, escritos pelo agente.
+- ⬜ **`LLMProvider`, adapter da Anthropic e `FakeProvider`**, implementados pelo Henrique.
+- ⬜ **Contexto e prompts do tutor socrático**, com prompt caching.
+- ⬜ **`POST /tutor/chat` (SSE) e `POST /tutor/review`**, com limite de uso.
+- ⬜ **Gaveta do tutor** no web (Ctrl+I), em streaming.
+
+## Fase 4: Conteúdo
+
+- ⬜ **6 trilhas com lição**: Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search e
+  Linked List.
+- ⬜ **Cerca de 25 problemas** clássicos, com enunciados originais.
+- ⬜ **Helpers `ListNode` e `TreeNode`** no runner.
+
+## Fase 5: Polimento e deploy
+
+- ⬜ **UI/UX** com a skill impeccable (critique, polish, audit), acessibilidade e modo foco.
+- ⬜ **Deploy** na Vercel (web), no Render (API) e no Neon (banco), com smoke test.
+
+## Depois
+
+- ⬜ Trilhas de Árvores, Grafos, Heap, Backtracking e Programação Dinâmica.
+- ⬜ Tutor com tool use (rodar os testes) e RAG nas lições.
+- ⬜ Multiusuário.
