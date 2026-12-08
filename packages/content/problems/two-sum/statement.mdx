@@ -1,0 +1,44 @@
+Você ganhou um vale-presente de valor exato `target` e quer gastá-lo inteiro em **dois itens
+diferentes** de uma lista de preços `nums`. Nenhum troco, nenhum centavo sobrando.
+
+Devolva os **índices** dos dois itens cuja soma dá exatamente `target`, em ordem crescente
+(`[i, j]` com `i < j`). Um mesmo item não pode ser escolhido duas vezes, mas dois itens diferentes
+podem ter o mesmo preço.
+
+Sempre existe exatamente um par que resolve.
+
+## Exemplos
+
+**Exemplo 1**
+
+```
+nums = [4, 9, 2, 7], target = 9
+resposta: [2, 3]
+```
+
+`nums[2] + nums[3] = 2 + 7 = 9`. O `9` sozinho não serve: são sempre dois itens.
+
+**Exemplo 2**
+
+```
+nums = [5, 5, 1], target = 10
+resposta: [0, 1]
+```
+
+Dois itens diferentes com o mesmo preço formam um par válido.
+
+**Exemplo 3**
+
+```
+nums = [-3, 8, 11, 6], target = 3
+resposta: [0, 3]
+```
+
+Os preços aqui são abstratos e podem ser negativos: `-3 + 6 = 3`.
+
+## Restrições
+
+- `2 <= nums.length <= 10⁴`
+- `-10⁹ <= nums[i] <= 10⁹`
+- `-10⁹ <= target <= 10⁹`
+- Existe exatamente uma resposta.
