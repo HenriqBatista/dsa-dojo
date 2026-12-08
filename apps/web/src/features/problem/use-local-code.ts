@@ -1,0 +1,30 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import type { Lang } from './types';
+
+const storageKey = (slug: string, lang: Lang) => `dsa-dojo:code:${slug}:${lang}`;
+
+// O código de cada linguagem fica salvo no navegador, para não se perder ao recarregar.
+export function useLocalCode(slug: string, lang: Lang, starter: string) {
+  const [code, setCode] = useState(starter);
+
+  useEffect(() => {
+    setCode(window.localStorage.getItem(storageKey(slug, lang)) ?? starter);
+  }, [slug, lang, starter]);
+
+  const change = useCallback(
+    (value: string) => {
+      setCode(value);
+      window.localStorage.setItem(storageKey(slug, lang), value);
+    },
+    [slug, lang],
+  );
+
+  const reset = useCallback(() => {
+    setCode(starter);
+    window.localStorage.removeItem(storageKey(slug, lang));
+  }, [slug, lang, starter]);
+
+  return { code, change, reset };
+}

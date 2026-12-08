@@ -1,26 +1,240 @@
 @import "tailwindcss";
 
+/*
+ * Tokens do DSA Dojo: o cartão de procedimento.
+ * Neutros presos a uma escala fixa de nove tons (tone-0 = papel, tone-8 = tinta).
+ * Nenhum componente usa cor solta: tudo passa por estas variáveis, nos dois temas.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --tone-0: oklch(97.6% 0.004 145);
+  --tone-1: oklch(95% 0.005 145);
+  --tone-2: oklch(91% 0.006 145);
+  --tone-3: oklch(83.5% 0.007 145);
+  --tone-4: oklch(71% 0.008 145);
+  --tone-5: oklch(55% 0.009 145);
+  --tone-6: oklch(43% 0.01 145);
+  --tone-7: oklch(29% 0.01 145);
+  --tone-8: oklch(19.5% 0.008 145);
+
+  /* Tampa de segurança: amarelo e tinta, só nas tampas. */
+  --guard: oklch(84% 0.17 92);
+  --guard-ink: var(--tone-8);
+  /* Tampa pesada (Soluções): vermelho de procedimento de emergência. */
+  --guard-heavy: oklch(55% 0.19 27);
+
+  /* Anunciadores: lente + texto. */
+  --pass: oklch(46% 0.11 152);
+  --pass-lens: oklch(92% 0.05 152);
+  --fail: oklch(50% 0.13 55);
+  --fail-lens: oklch(92% 0.06 70);
 }
 
 @media (prefers-color-scheme: dark) {
+  /* Iluminação noturna de cabine: a escala inverte, as tampas continuam amarelas. */
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+
+    --tone-0: oklch(17% 0.006 145);
+    --tone-1: oklch(20.5% 0.007 145);
+    --tone-2: oklch(24.5% 0.008 145);
+    --tone-3: oklch(32% 0.009 145);
+    --tone-4: oklch(44% 0.01 145);
+    --tone-5: oklch(61% 0.01 145);
+    --tone-6: oklch(74% 0.009 145);
+    --tone-7: oklch(87% 0.007 145);
+    --tone-8: oklch(95% 0.005 145);
+
+    --guard: oklch(80% 0.16 90);
+    --guard-ink: oklch(17% 0.006 145);
+    --guard-heavy: oklch(62% 0.18 27);
+
+    --pass: oklch(78% 0.13 152);
+    --pass-lens: oklch(30% 0.06 152);
+    --fail: oklch(80% 0.13 65);
+    --fail-lens: oklch(32% 0.06 60);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-tone-0: var(--tone-0);
+  --color-tone-1: var(--tone-1);
+  --color-tone-2: var(--tone-2);
+  --color-tone-3: var(--tone-3);
+  --color-tone-4: var(--tone-4);
+  --color-tone-5: var(--tone-5);
+  --color-tone-6: var(--tone-6);
+  --color-tone-7: var(--tone-7);
+  --color-tone-8: var(--tone-8);
+  --color-paper: var(--tone-0);
+  --color-ink: var(--tone-8);
+  --color-rule: var(--tone-3);
+  --color-guard: var(--guard);
+  --color-guard-ink: var(--guard-ink);
+  --color-guard-heavy: var(--guard-heavy);
+  --color-pass: var(--pass);
+  --color-pass-lens: var(--pass-lens);
+  --color-fail: var(--fail);
+  --color-fail-lens: var(--fail-lens);
+
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-barlow-condensed), var(--font-barlow), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --radius-*: initial;
+  --ease-lift: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--tone-0);
+    color: var(--tone-8);
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--guard);
+    color: var(--guard-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--tone-8);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--tone-4) transparent;
+    caret-color: var(--tone-8);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+}
+
+/* Listras da tampa de segurança. */
+@utility guard-stripes {
+  background-image: repeating-linear-gradient(-45deg, var(--guard) 0 10px, var(--guard-ink) 10px 20px);
+}
+
+@utility guard-stripes-heavy {
+  background-image: repeating-linear-gradient(-45deg, var(--guard-heavy) 0 10px, var(--guard-ink) 10px 20px);
+}
+
+/* Pontilhado de checklist entre o nome do passo e a resposta. */
+@utility leader {
+  background-image: radial-gradient(circle, var(--tone-4) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+  background-position: left center;
+  background-repeat: repeat-x;
+}
+
+/* Texto de prosa vindo do MDX (enunciado e passos). */
+@utility prose-card {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--tone-7);
+
+  & > * + * {
+    margin-top: 0.85em;
+  }
+  & h2,
+  & h3 {
+    margin-top: 1.6em;
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tone-8);
+  }
+  & h2 + *,
+  & h3 + * {
+    margin-top: 0.5em;
+  }
+  & strong {
+    font-weight: 600;
+    color: var(--tone-8);
+  }
+  & ul,
+  & ol {
+    padding-left: 1.25em;
+  }
+  & ul {
+    list-style: square;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li + li {
+    margin-top: 0.35em;
+  }
+  & li::marker {
+    color: var(--tone-5);
+  }
+  & :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.05em 0.15em;
+    background: var(--tone-2);
+    color: var(--tone-8);
+  }
+  & pre {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    padding: 0.75rem 0.875rem;
+    background: var(--tone-1);
+    border: 1px solid var(--tone-3);
+    color: var(--tone-8);
+    overflow-x: auto;
+  }
+}
+
+@keyframes guard-arm {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes guard-lift {
+  from {
+    transform: perspective(600px) rotateX(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: perspective(600px) rotateX(-82deg);
+    opacity: 0;
+  }
+}
+
+/* O instrumento AJUDA acende quando um passo abre, segura um instante e apaga. */
+@keyframes acknowledge {
+  0%,
+  35% {
+    background-color: var(--guard);
+    color: var(--guard-ink);
+  }
+  100% {
+    background-color: var(--tone-0);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
