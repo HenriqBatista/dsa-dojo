@@ -20,18 +20,22 @@ revisão em 07/12/2026.
 
 ## Antes da F1: design
 
-- ⬜ **PRODUCT.md e DESIGN.md** em `apps/web`, gerados com `/impeccable init`. Opcional: explorar a
-  tela de problema no Claude Design antes.
+- 🟡 **PRODUCT.md e DESIGN.md** em `apps/web`, gerados com a skill impeccable. O `PRODUCT.md` está
+  pronto (`/impeccable init`). Falta o `DESIGN.md`, que nasce com a primeira tela. Opcional: explorar
+  a tela de problema no Claude Design antes.
 
 ## Fase 1: Vertical slice (Two Sum de ponta a ponta)
 
-- ⬜ **Conteúdo do Two Sum**: enunciado, raciocínio guiado, testes, starters e soluções em TS e Python.
+- ✅ **Conteúdo do Two Sum**: enunciado, raciocínio guiado, testes, starters e soluções em TS e Python.
 - ⬜ **`validate-content` executa as soluções** de referência contra os testes.
 - ⬜ **Runner de TS/JS** em Web Worker (sucrase), com console capturado, erro com linha, diff e timeout.
 - ⬜ **Runner de Python** com Pyodide (lazy, em cache).
-- ⬜ **Tela de problema**: abas Enunciado / Raciocínio / Soluções / Histórico, Monaco, console e testes,
-  botões Rodar e Submeter.
-- ⬜ **Progresso local** (localStorage), até a API existir.
+- 🟡 **Tela de problema** (`/problems/[slug]`): cartão de procedimento com o enunciado como item 0, os
+  passos sob tampas que abrem segurando (700 ms) e Soluções no fim (1500 ms); trilho de passos, Monaco,
+  casos visíveis e console; no celular, só leitura. Falta ligar Rodar e Submeter ao runner (hoje
+  desabilitados) e a vista de Histórico.
+- 🟡 **Progresso local** (localStorage), até a API existir. Já guarda os passos abertos (com o tempo), a
+  solução aberta e o código de cada linguagem. Falta registrar as submissões.
 - ⬜ **ADR** da biblioteca de dados no cliente e do shadcn/ui.
 
 ## Fase 2: API, login e progresso
