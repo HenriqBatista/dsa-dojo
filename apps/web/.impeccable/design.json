@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T00:00:00Z",
+  "title": "Design System: DSA Dojo",
+  "extensions": {
+    "colorMeta": {
+      "tone-0": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "oklch(97.6% 0.004 145)",
+        "dark": "oklch(17% 0.006 145)",
+        "aliases": ["paper"],
+        "tonalRamp": [
+          "oklch(19.5% 0.008 145)",
+          "oklch(29% 0.01 145)",
+          "oklch(43% 0.01 145)",
+          "oklch(55% 0.009 145)",
+          "oklch(71% 0.008 145)",
+          "oklch(83.5% 0.007 145)",
+          "oklch(91% 0.006 145)",
+          "oklch(97.6% 0.004 145)"
+        ]
+      },
+      "tone-1": {
+        "role": "neutral",
+        "displayName": "Papel Sombreado",
+        "canonical": "oklch(95% 0.005 145)",
+        "dark": "oklch(20.5% 0.007 145)"
+      },
+      "tone-2": {
+        "role": "neutral",
+        "displayName": "Papel Marcado",
+        "canonical": "oklch(91% 0.006 145)",
+        "dark": "oklch(24.5% 0.008 145)"
+      },
+      "tone-3": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "canonical": "oklch(83.5% 0.007 145)",
+        "dark": "oklch(32% 0.009 145)",
+        "aliases": ["rule"]
+      },
+      "tone-4": {
+        "role": "neutral",
+        "displayName": "Grafite Claro",
+        "canonical": "oklch(71% 0.008 145)",
+        "dark": "oklch(44% 0.01 145)"
+      },
+      "tone-5": {
+        "role": "neutral",
+        "displayName": "Grafite",
+        "canonical": "oklch(55% 0.009 145)",
+        "dark": "oklch(61% 0.01 145)"
+      },
+      "tone-6": {
+        "role": "neutral",
+        "displayName": "Grafite Escuro",
+        "canonical": "oklch(43% 0.01 145)",
+        "dark": "oklch(74% 0.009 145)"
+      },
+      "tone-7": {
+        "role": "neutral",
+        "displayName": "Tinta Suave",
+        "canonical": "oklch(29% 0.01 145)",
+        "dark": "oklch(87% 0.007 145)"
+      },
+      "tone-8": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "oklch(19.5% 0.008 145)",
+        "dark": "oklch(95% 0.005 145)",
+        "aliases": ["ink"],
+        "tonalRamp": [
+          "oklch(19.5% 0.008 145)",
+          "oklch(29% 0.01 145)",
+          "oklch(43% 0.01 145)",
+          "oklch(55% 0.009 145)",
+          "oklch(71% 0.008 145)",
+          "oklch(83.5% 0.007 145)",
+          "oklch(91% 0.006 145)",
+          "oklch(97.6% 0.004 145)"
+        ]
+      },
+      "guard": {
+        "role": "primary",
+        "displayName": "Amarelo de Tampa",
+        "canonical": "oklch(84% 0.17 92)",
+        "dark": "oklch(80% 0.16 90)",
+        "tonalRamp": [
+          "oklch(15% 0.17 92)",
+          "oklch(26% 0.17 92)",
+          "oklch(38% 0.17 92)",
+          "oklch(50% 0.17 92)",
+          "oklch(62% 0.17 92)",
+          "oklch(74% 0.17 92)",
+          "oklch(84% 0.17 92)",
+          "oklch(95% 0.17 92)"
+        ]
+      },
+      "guard-ink": {
+        "role": "primary",
+        "displayName": "Tinta de Tampa",
+        "canonical": "oklch(19.5% 0.008 145)",
+        "dark": "oklch(17% 0.006 145)",
+        "note": "No claro é var(--tone-8); no escuro fica escura para a listra continuar amarelo-e-preto."
+      },
+      "guard-heavy": {
+        "role": "secondary",
+        "displayName": "Vermelho de Emergência",
+        "canonical": "oklch(55% 0.19 27)",
+        "dark": "oklch(62% 0.18 27)",
+        "tonalRamp": [
+          "oklch(15% 0.19 27)",
+          "oklch(26% 0.19 27)",
+          "oklch(38% 0.19 27)",
+          "oklch(50% 0.19 27)",
+          "oklch(62% 0.19 27)",
+          "oklch(74% 0.19 27)",
+          "oklch(85% 0.19 27)",
+          "oklch(95% 0.19 27)"
+        ]
+      },
+      "pass": {
+        "role": "tertiary",
+        "displayName": "Verde de Anunciador",
+        "canonical": "oklch(46% 0.11 152)",
+        "dark": "oklch(78% 0.13 152)",
+        "tonalRamp": [
+          "oklch(15% 0.11 152)",
+          "oklch(26% 0.11 152)",
+          "oklch(38% 0.11 152)",
+          "oklch(46% 0.11 152)",
+          "oklch(62% 0.11 152)",
+          "oklch(74% 0.11 152)",
+          "oklch(85% 0.11 152)",
+          "oklch(95% 0.11 152)"
+        ]
+      },
+      "pass-lens": {
+        "role": "tertiary",
+        "displayName": "Lente Verde",
+        "canonical": "oklch(92% 0.05 152)",
+        "dark": "oklch(30% 0.06 152)"
+      },
+      "fail": {
+        "role": "tertiary",
+        "displayName": "Âmbar de Anunciador",
+        "canonical": "oklch(50% 0.13 55)",
+        "dark": "oklch(80% 0.13 65)",
+        "tonalRamp": [
+          "oklch(15% 0.13 55)",
+          "oklch(26% 0.13 55)",
+          "oklch(38% 0.13 55)",
+          "oklch(50% 0.13 55)",
+          "oklch(62% 0.13 55)",
+          "oklch(74% 0.13 55)",
+          "oklch(85% 0.13 55)",
+          "oklch(95% 0.13 55)"
+        ]
+      },
+      "fail-lens": {
+        "role": "tertiary",
+        "displayName": "Lente Âmbar",
+        "canonical": "oklch(92% 0.06 70)",
+        "dark": "oklch(32% 0.06 60)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título do problema no cartão e título da lista de problemas."
+      },
+      "wordmark": { "displayName": "Wordmark", "purpose": "\"DSA Dojo\" na faixa do topo, caixa alta." },
+      "title": {
+        "displayName": "Título de linha",
+        "purpose": "Nome de cada linha do checklist e títulos de seção, caixa alta."
+      },
+      "step-number": {
+        "displayName": "Número de passo",
+        "purpose": "Coluna de números do checklist, tabular, tone-5."
+      },
+      "command": { "displayName": "Comando", "purpose": "Botões, segmentos TS/PY, abas e placa da tampa, caixa alta." },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Lentes de anunciador, mobiliário do cartão, cabeçalho de testes, caixa alta."
+      },
+      "label-sm": { "displayName": "Rótulo de instrumento", "purpose": "TEMPO e AJUDA na faixa do topo." },
+      "body": { "displayName": "Prosa", "purpose": "Enunciado e passos (prose-card), tone-7, parágrafos a 0.85em." },
+      "body-sm": {
+        "displayName": "Prosa pequena",
+        "purpose": "Navegação, avisos, texto auxiliar; dicas em 0.75rem tone-6."
+      },
+      "data": {
+        "displayName": "Dado",
+        "purpose": "Estado e hora das linhas, valores dos casos, console; instrumentos em 0.875rem."
+      },
+      "code": { "displayName": "Código", "purpose": "Blocos de código; o editor Monaco usa 14px/22px." }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-lift",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Tampa subindo e entrada de conteúdo."
+      },
+      {
+        "name": "guard-arm",
+        "value": "clip-path inset(0 100% 0 0) → inset(0); linear, duração do segurar (700ms ou 1500ms)",
+        "purpose": "Varredura em ink que mostra o progresso do segurar."
+      },
+      {
+        "name": "guard-lift",
+        "value": "perspective(600px) rotateX(0 → -82deg), opacity 1 → 0; 260ms ease-lift",
+        "purpose": "A tampa gira para trás ao abrir. Removida com prefers-reduced-motion."
+      },
+      {
+        "name": "reveal",
+        "value": "opacity 0 → 1, translateY(-4px) → 0; 320ms ease-lift (240ms na tampa presa)",
+        "purpose": "Entrada do conteúdo do passo aberto, só com movimento permitido."
+      },
+      {
+        "name": "acknowledge",
+        "value": "fundo guard 0–35%, depois paper; 1100ms ease-out",
+        "purpose": "O instrumento AJUDA acende uma vez quando um passo abre."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.98), 150ms",
+        "purpose": "Placa da tampa ao pressionar; estações do trilho crescem 10% no hover."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "40rem", "purpose": "Margens de 24px e recuo de 68px." },
+      { "name": "md", "value": "48rem", "purpose": "Localização aparece na faixa do topo." },
+      { "name": "lg", "value": "64rem", "purpose": "Duas colunas, trilho de passos e editor; abaixo, só leitura." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tampa de segurança",
+      "kind": "custom",
+      "refersTo": "guard-step",
+      "description": "Faixa listrada sobre um passo fechado; abre segurando 700ms, com varredura em tinta.",
+      "html": "<button class=\"ds-guard\" type=\"button\" aria-label=\"Segure para abrir: Gargalo. Abrir um passo conta como ajuda usada.\"><span class=\"ds-guard-plate\">Segure para abrir<span class=\"ds-guard-sweep\" aria-hidden=\"true\">Segure para abrir</span></span></button><p class=\"ds-guard-hint\">Abrir um passo conta como ajuda usada.</p>",
+      "css": ".ds-guard { position: relative; display: block; width: 100%; height: 48px; border: 0; border-radius: 0; padding: 0; cursor: pointer; user-select: none; background-image: repeating-linear-gradient(-45deg, var(--guard) 0 10px, var(--guard-ink) 10px 20px); } .ds-guard:focus-visible { outline: 2px solid var(--tone-8); outline-offset: 2px; } .ds-guard-plate { position: absolute; top: 8px; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; overflow: hidden; padding: 0 12px; white-space: nowrap; border: 1px solid var(--guard-ink); background: var(--tone-0); color: var(--tone-8); font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; transition: transform 150ms; } .ds-guard:active .ds-guard-plate { transform: translateX(-50%) scale(0.98); } .ds-guard-sweep { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--tone-8); color: var(--tone-0); clip-path: inset(0 100% 0 0); } .ds-guard:active .ds-guard-sweep { transition: clip-path 700ms linear; clip-path: inset(0 0 0 0); } .ds-guard-hint { margin-top: 6px; font-family: 'Barlow', sans-serif; font-size: 0.75rem; color: var(--tone-6); }"
+    },
+    {
+      "name": "Tampa pesada (Soluções)",
+      "kind": "custom",
+      "refersTo": "guard-heavy",
+      "description": "A tampa das Soluções: listra vermelha, segurar por 1500ms.",
+      "html": "<button class=\"ds-guard-heavy\" type=\"button\" aria-label=\"Segure para ver a solução\"><span class=\"ds-guard-heavy-plate\">Segure para ver a solução</span></button>",
+      "css": ".ds-guard-heavy { position: relative; display: block; width: 100%; height: 48px; border: 0; border-radius: 0; cursor: pointer; background-image: repeating-linear-gradient(-45deg, var(--guard-heavy) 0 10px, var(--guard-ink) 10px 20px); } .ds-guard-heavy:focus-visible { outline: 2px solid var(--tone-8); outline-offset: 2px; } .ds-guard-heavy-plate { position: absolute; top: 8px; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; padding: 0 12px; white-space: nowrap; border: 1px solid var(--guard-ink); background: var(--tone-0); color: var(--tone-8); font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Linha de checklist",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "Número, nome, pontilhado e resposta em mono à direita; a unidade do cartão e das listas.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-row-num\">4</span><h2 class=\"ds-row-name\"><span>Gargalo</span><span class=\"ds-leader\" aria-hidden=\"true\"></span></h2><span class=\"ds-row-state\">Fechado</span></div>",
+      "css": ".ds-row { display: grid; grid-template-columns: 2.25rem 1fr auto; align-items: baseline; column-gap: 8px; padding: 14px 24px 12px; border-top: 1px solid var(--tone-3); background: var(--tone-0); } .ds-row-num { font-family: 'Barlow Condensed', sans-serif; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--tone-5); } .ds-row-name { display: flex; min-width: 0; align-items: baseline; gap: 8px; margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tone-8); } .ds-leader { flex: 1; min-width: 24px; height: 8px; align-self: center; background-image: radial-gradient(circle, var(--tone-4) 1px, transparent 1.2px); background-size: 6px 6px; background-position: left center; background-repeat: repeat-x; } .ds-row-state { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-variant-numeric: tabular-nums; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tone-5); }"
+    },
+    {
+      "name": "Anunciador",
+      "kind": "chip",
+      "refersTo": "annunciator-pass",
+      "description": "Lente de resultado de teste: sempre ícone e texto, nunca só cor.",
+      "html": "<span class=\"ds-lens ds-lens-idle\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg>Aguardando</span><span class=\"ds-lens ds-lens-pass\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Passou</span><span class=\"ds-lens ds-lens-fail\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>Falhou</span>",
+      "css": ".ds-lens { display: inline-flex; height: 36px; min-width: 7.5rem; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; margin-right: 8px; border: 1px solid; border-radius: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; } .ds-lens-idle { border-color: var(--tone-3); background: var(--tone-1); color: var(--tone-6); } .ds-lens-pass { border-color: var(--pass); background: var(--pass-lens); color: var(--pass); } .ds-lens-fail { border-color: var(--fail); background: var(--fail-lens); color: var(--fail); }"
+    },
+    {
+      "name": "Segmentos TS/PY",
+      "kind": "nav",
+      "refersTo": "segment-active",
+      "description": "Seletor de linguagem no cabeçalho da bancada: células de altura cheia separadas por fio.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\" aria-label=\"Linguagem\"><button class=\"ds-seg-item ds-seg-on\" role=\"radio\" aria-checked=\"true\">TypeScript</button><button class=\"ds-seg-item\" role=\"radio\" aria-checked=\"false\">Python</button></div>",
+      "css": ".ds-seg { display: flex; height: 44px; border-bottom: 1px solid var(--tone-3); } .ds-seg-item { display: flex; align-items: center; padding: 0 16px; border: 0; border-right: 1px solid var(--tone-3); border-radius: 0; background: var(--tone-0); color: var(--tone-6); cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } .ds-seg-item:hover { background: var(--tone-1); color: var(--tone-8); } .ds-seg-item:focus-visible { outline: 2px solid var(--tone-8); outline-offset: -2px; } .ds-seg-on, .ds-seg-on:hover { background: var(--tone-8); color: var(--tone-0); }"
+    },
+    {
+      "name": "Comandos (desabilitados)",
+      "kind": "button",
+      "refersTo": "command-outline-disabled",
+      "description": "Rodar (contorno) e Submeter (sólido) como estão hoje: desabilitados até o runner, com atalho e motivo no title.",
+      "html": "<button class=\"ds-cmd ds-cmd-outline\" aria-disabled=\"true\" title=\"Rodar os casos visíveis (Ctrl+Enter). Runner em construção: chega na Fase 1.\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 3l14 9-14 9V3z\"/></svg>Rodar</button><button class=\"ds-cmd ds-cmd-solid\" aria-disabled=\"true\" title=\"Submeter todos os casos e gravar. Runner em construção: chega na Fase 1.\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z\"/></svg>Submeter</button>",
+      "css": ".ds-cmd { display: inline-flex; height: 36px; align-items: center; gap: 6px; padding: 0 12px; margin-right: 8px; border-radius: 0; cursor: not-allowed; color: var(--tone-5); font-family: 'Barlow Condensed', sans-serif; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } .ds-cmd:focus-visible { outline: 2px solid var(--tone-8); outline-offset: 2px; } .ds-cmd-outline { border: 1px solid var(--tone-3); background: var(--tone-0); } .ds-cmd-solid { border: 0; background: var(--tone-2); }"
+    },
+    {
+      "name": "Instrumento",
+      "kind": "custom",
+      "refersTo": "instrument",
+      "description": "Célula da faixa do topo: rótulo condensado sobre valor mono tabular; acende em amarelo quando a ajuda sobe.",
+      "html": "<div class=\"ds-inst-row\"><div class=\"ds-inst\"><span class=\"ds-inst-label\">Tempo</span><span class=\"ds-inst-value\">12:41</span></div><div class=\"ds-inst ds-inst-ack\"><span class=\"ds-inst-label\">Ajuda</span><span class=\"ds-inst-value\">3/7</span></div></div>",
+      "css": ".ds-inst-row { display: flex; height: 56px; border-bottom: 1px solid var(--tone-3); background: var(--tone-0); } .ds-inst { display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border-left: 1px solid var(--tone-3); } .ds-inst-label { font-family: 'Barlow Condensed', sans-serif; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tone-5); } .ds-inst-value { font-family: 'JetBrains Mono', monospace; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--tone-8); } @keyframes ds-ack { 0%, 35% { background-color: var(--guard); color: var(--guard-ink); } 100% { background-color: var(--tone-0); } } @media (prefers-reduced-motion: no-preference) { .ds-inst-ack:hover { animation: ds-ack 1100ms ease-out; } }"
+    },
+    {
+      "name": "Mobiliário do cartão",
+      "kind": "card",
+      "refersTo": "title",
+      "description": "Tabela fixa de três células sob o título: Padrão, Dificuldade, Passos.",
+      "html": "<dl class=\"ds-furn\"><div><dt>Padrão</dt><dd>Arrays &amp; Hashing</dd></div><div><dt>Dificuldade</dt><dd>Fácil</dd></div><div><dt>Passos</dt><dd>7</dd></div></dl>",
+      "css": ".ds-furn { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border: 1px solid var(--tone-3); background: var(--tone-0); } .ds-furn > div { padding: 8px 12px; border-left: 1px solid var(--tone-3); } .ds-furn > div:first-child { border-left: 0; } .ds-furn dt { font-family: 'Barlow Condensed', sans-serif; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tone-5); } .ds-furn dd { margin: 2px 0 0; font-family: 'Barlow', sans-serif; font-size: 0.875rem; font-weight: 500; color: var(--tone-8); }"
+    },
+    {
+      "name": "Estação do trilho",
+      "kind": "nav",
+      "refersTo": "rail-station-open",
+      "description": "Estações de 28px no trilho de passos: aberta, próxima (listrada), travada (tracejada), Soluções.",
+      "html": "<div class=\"ds-rail\"><button class=\"ds-st ds-st-open\" aria-label=\"Ir para o passo 1: aberto\">1</button><button class=\"ds-st ds-st-next\" aria-label=\"Ir para o passo 2: fechado, é o próximo\"><span>2</span></button><button class=\"ds-st ds-st-locked\" aria-label=\"Ir para o passo 3: travado\">3</button><button class=\"ds-st ds-st-heavy\" aria-label=\"Ir para Soluções: fechado\"><span>S</span></button></div>",
+      "css": ".ds-rail { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; background: var(--tone-0); } .ds-st { display: flex; width: 28px; height: 28px; align-items: center; justify-content: center; border: 0; border-radius: 0; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: transform 150ms; } .ds-st:hover { transform: scale(1.1); } .ds-st:focus-visible { outline: 2px solid var(--tone-8); outline-offset: 2px; } .ds-st-open { background: var(--tone-8); color: var(--tone-0); } .ds-st-next { background-image: repeating-linear-gradient(-45deg, var(--guard) 0 10px, var(--guard-ink) 10px 20px); } .ds-st-heavy { background-image: repeating-linear-gradient(-45deg, var(--guard-heavy) 0 10px, var(--guard-ink) 10px 20px); } .ds-st-next span, .ds-st-heavy span { display: flex; width: 16px; height: 16px; align-items: center; justify-content: center; background: var(--tone-0); color: var(--tone-8); } .ds-st-locked { border: 1px dashed var(--tone-4); background: var(--tone-0); color: var(--tone-5); }"
+    },
+    {
+      "name": "Estado de espera",
+      "kind": "custom",
+      "refersTo": "body-sm",
+      "description": "Spinner LoaderCircle girando com texto do que está carregando, em aria-live.",
+      "html": "<p class=\"ds-wait\" aria-live=\"polite\"><svg class=\"ds-spin\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/></svg>Carregando o editor…</p>",
+      "css": ".ds-wait { display: flex; align-items: center; gap: 8px; font-family: 'Barlow', sans-serif; font-size: 0.875rem; color: var(--tone-6); } .ds-spin { animation: ds-spin 1s linear infinite; } @keyframes ds-spin { to { transform: rotate(360deg); } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Cartão de Procedimento",
+    "overview": "Travar é uma situação anormal, e para situação anormal existe procedimento. A interface é um cartão de checklist de cabine impresso em papel frio, com tinta quase preta, que se executa de cima para baixo: cada linha tem número, nome, um pontilhado e a resposta à direita (estado ou hora em que foi aberta). O editor é a bancada de teste ao lado, e os resultados aparecem num painel de anunciadores. Nada é decorativo: cada elemento visual é instrumento, fio de grade ou tampa de segurança.\n\nA densidade é de manual técnico: grade feita só de fios de 1px, raio zero, neutros presos a uma escala fixa de nove tons com um leve tom verde-acinzentado (matiz 145). A cor forte existe em poucos lugares e cada um tem significado fixo: amarelo e tinta listrados são tampas de segurança, vermelho listrado é a tampa pesada das Soluções, verde e âmbar são lentes de anunciador. O atrito é intencional: o que custa ajuda (abrir um passo, ver a solução) ou apaga trabalho (restaurar o código) só acontece segurando o controle.\n\nO tema claro é o principal. O escuro é a \"iluminação noturna de cabine\": segue prefers-color-scheme, a escala de tons se inverte e as tampas continuam amarelas.",
+    "keyCharacteristics": [
+      "Escala fixa de nove neutros (--tone-0 papel a --tone-8 tinta), espelhada no tema escuro.",
+      "Raio zero em tudo; estrutura só com fios de 1px; nenhuma sombra.",
+      "Barlow Condensed em caixa alta espaçada para rótulos, comandos e títulos; Barlow para prosa; JetBrains Mono tabular para dados, tempo e código.",
+      "Listras amarelo-e-tinta só nas tampas; segurar para confirmar ações que custam ajuda ou apagam trabalho.",
+      "Pontilhado de checklist ligando o nome de cada linha à sua resposta."
+    ],
+    "rules": [
+      {
+        "name": "The Nine Tones Rule",
+        "body": "Todo neutro sai de tone-0 a tone-8 (ou dos aliases paper, rule, ink). Nenhum hex, rgb() ou cor da paleta do Tailwind num componente. Cor nova é token novo, definido no claro e no escuro em globals.css. Onde uma biblioteca exige hex (Monaco), o valor é lido dos tokens em tempo de execução, nunca copiado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Guard Stripe Rule",
+        "body": "Listras amarelo-e-tinta existem só em tampas de segurança e nas estações do trilho que representam uma tampa. Listra vermelha é exclusiva da tampa das Soluções. O amarelo sólido é sinal momentâneo (seleção, acendimento), nunca fundo de superfície nem cor de marca.",
+        "section": "colors"
+      },
+      {
+        "name": "The Annunciator Rule",
+        "body": "Verde e âmbar significam resultado de teste. Uma lente sempre traz ícone e texto em caixa alta condensada (\"Passou\", \"Falhou\", \"Aguardando\"); a cor nunca fala sozinha.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed Caps Rule",
+        "body": "Rótulos, comandos, títulos de linha e lentes são Barlow Condensed 600 em caixa alta com espaçamento positivo (0.06em a 0.16em). Prosa nunca vai em caixa alta.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Answer Rule",
+        "body": "Todo número que se compara com outro (tempo, contagem de passos, números de linha) usa algarismos tabulares; tempo e dados ficam em JetBrains Mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Grid Rule",
+        "body": "Toda divisão é um fio de 1px em rule. Células lado a lado usam gap: 1px sobre fundo tone-3, não bordas duplicadas. O único fio em ink marca a tampa presa no pé da coluna.",
+        "section": "layout"
+      },
+      {
+        "name": "The Fixed Furniture Rule",
+        "body": "Padrão, dificuldade e número de passos ficam numa tabela de três células logo abaixo do título do cartão, sempre no mesmo lugar, e não na faixa do topo.",
+        "section": "layout"
+      },
+      {
+        "name": "The Leader Rule",
+        "body": "Toda linha de checklist liga o nome à resposta com o pontilhado (pontos de 1px em tone-4, a cada 6px). A resposta à direita é dado, em mono.",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Shadow Rule",
+        "body": "Separação é fio ou tom de papel, nunca sombra.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Hold-to-Confirm Rule",
+        "body": "Ação que custa ajuda ou apaga trabalho se confirma segurando (700ms; 1500ms para a solução), com a varredura em ink mostrando o progresso. Nunca um diálogo de confirmação. Restaurar o código usa o mesmo gesto.",
+        "section": "components"
+      },
+      {
+        "name": "The Labeled Control Rule",
+        "body": "Botão sem texto visível tem aria-label; atalho de teclado aparece no title e tem alternativa clicável.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do tirar todo neutro da escala tone-0 a tone-8 e criar token novo, no claro e no escuro, para qualquer cor nova.",
+      "Do manter raio zero e separar tudo com fios de 1px em rule.",
+      "Do escrever rótulos, comandos e títulos de linha em Barlow Condensed 600 caixa alta espaçada, e tempo e dados em JetBrains Mono tabular.",
+      "Do montar novas listas de itens sequenciais (lições, trilhas) como linhas de checklist: número em tone-5, nome, pontilhado e resposta à direita.",
+      "Do usar segurar-para-confirmar (700ms) com a varredura em ink para ações que custam ajuda ou apagam trabalho.",
+      "Do mostrar resultado de teste como lente com ícone e texto (\"Passou\", \"Falhou\").",
+      "Do mostrar toda espera com o spinner LoaderCircle e um texto que diz o que está carregando.",
+      "Do usar só ícones lucide-react, traço 1.75 por padrão."
+    ],
+    "donts": [
+      "Don't usar listras amarelo-e-tinta fora de tampas de segurança, nem listra vermelha fora das Soluções.",
+      "Don't usar amarelo como fundo de superfície, destaque de marca ou cor de botão.",
+      "Don't usar verde e âmbar para algo que não seja resultado de teste.",
+      "Don't usar sombra, raio, gradiente decorativo ou cor solta do Tailwind.",
+      "Don't usar emoji nem uma segunda biblioteca de ícones.",
+      "Don't colocar prosa em caixa alta nem rótulos em Barlow comum.",
+      "Don't pedir confirmação com diálogo onde cabe o gesto de segurar."
+    ]
+  }
+}

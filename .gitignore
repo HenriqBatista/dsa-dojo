@@ -17,3 +17,7 @@ __pycache__/
 
 # Claude Code (skills e agentes locais)
 .claude/
+
+# Impeccable: só o que é de sessão fica fora (design.json e surfaces/ são versionados)
+apps/web/.impeccable/review/
+apps/web/.impeccable/questions/
