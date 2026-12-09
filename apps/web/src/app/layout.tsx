@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Barlow, Barlow_Condensed, JetBrains_Mono } from 'next/font/google';
+import { themeScript } from '@/features/theme/theme';
 import './globals.css';
 
 const barlow = Barlow({
@@ -26,7 +27,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="pt-BR" className={`${barlow.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable} h-full`}>
+    // O script do <head> grava data-theme antes da hidratação; suppressHydrationWarning aceita essa diferença.
+    <html
+      lang="pt-BR"
+      data-theme="light"
+      suppressHydrationWarning
+      className={`${barlow.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable} h-full`}
+    >
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: script fixo do próprio app, sem dado do usuário. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

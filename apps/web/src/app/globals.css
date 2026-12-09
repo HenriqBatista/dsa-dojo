@@ -31,31 +31,35 @@
   --fail-lens: oklch(92% 0.06 70);
 }
 
-@media (prefers-color-scheme: dark) {
-  /* Iluminação noturna de cabine: a escala inverte, as tampas continuam amarelas. */
-  :root {
-    color-scheme: dark;
+/*
+ * Iluminação noturna de cabine: a escala inverte, as tampas continuam amarelas.
+ * O data-theme é resolvido no <head> (features/theme/theme.ts): a escolha salva ou, sem ela, o sistema.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-    --tone-0: oklch(17% 0.006 145);
-    --tone-1: oklch(20.5% 0.007 145);
-    --tone-2: oklch(24.5% 0.008 145);
-    --tone-3: oklch(32% 0.009 145);
-    --tone-4: oklch(44% 0.01 145);
-    --tone-5: oklch(61% 0.01 145);
-    --tone-6: oklch(74% 0.009 145);
-    --tone-7: oklch(87% 0.007 145);
-    --tone-8: oklch(95% 0.005 145);
+  --tone-0: oklch(17% 0.006 145);
+  --tone-1: oklch(20.5% 0.007 145);
+  --tone-2: oklch(24.5% 0.008 145);
+  --tone-3: oklch(32% 0.009 145);
+  --tone-4: oklch(44% 0.01 145);
+  --tone-5: oklch(61% 0.01 145);
+  --tone-6: oklch(74% 0.009 145);
+  --tone-7: oklch(87% 0.007 145);
+  --tone-8: oklch(95% 0.005 145);
 
-    --guard: oklch(80% 0.16 90);
-    --guard-ink: oklch(17% 0.006 145);
-    --guard-heavy: oklch(62% 0.18 27);
+  --guard: oklch(80% 0.16 90);
+  --guard-ink: oklch(17% 0.006 145);
+  --guard-heavy: oklch(62% 0.18 27);
 
-    --pass: oklch(78% 0.13 152);
-    --pass-lens: oklch(30% 0.06 152);
-    --fail: oklch(80% 0.13 65);
-    --fail-lens: oklch(32% 0.06 60);
-  }
+  --pass: oklch(78% 0.13 152);
+  --pass-lens: oklch(30% 0.06 152);
+  --fail: oklch(80% 0.13 65);
+  --fail-lens: oklch(32% 0.06 60);
 }
+
+/* A variante dark: do Tailwind segue o data-theme, não o prefers-color-scheme. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-tone-0: var(--tone-0);

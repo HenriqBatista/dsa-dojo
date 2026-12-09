@@ -1,6 +1,7 @@
 import { difficultyNames, patternNames } from '@dsa-dojo/content';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { ProblemStatus } from '@/features/problem/ProblemStatus';
 import { listProblemSlugs, loadProblem } from '@/lib/content';
 
@@ -12,8 +13,13 @@ export default async function Home() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex h-14 shrink-0 items-center border-b border-rule px-5 font-label text-[0.9375rem] font-bold uppercase tracking-[0.16em] text-ink sm:px-6">
-        DSA Dojo
+      <header className="flex h-14 shrink-0 items-stretch border-b border-rule">
+        <span className="flex items-center px-5 font-label text-[0.9375rem] font-bold uppercase tracking-[0.16em] text-ink sm:px-6">
+          DSA Dojo
+        </span>
+        <div className="ml-auto flex">
+          <ThemeToggle />
+        </div>
       </header>
       <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-6">
         <h1 className="font-label text-[2.5rem] leading-none font-semibold text-ink">Problemas</h1>
