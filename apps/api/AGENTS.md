@@ -65,10 +65,24 @@ tests/                  pytest; conftest.py com client, banco de teste e FakePro
   escreve o esqueleto (assinaturas, docstrings explicando o que cada parte faz e por quê) e os testes,
   e depois revisa o código dele. **Pergunte antes de escrever implementação nessas pastas.**
 
+## Banco e migrations
+
+- Modelos SQLModel em `app/db/models.py`, com `__tablename__` no plural e datas `TIMESTAMPTZ` em UTC.
+  Enums são `StrEnum` gravados como VARCHAR pelo valor (`native_enum=False`), sem tipo ENUM no Postgres.
+- O `SQLModel.metadata` tem uma `naming_convention`: não dê nomes manuais a índices e constraints.
+- Toda mudança nos modelos vem com uma migration:
+  `uv run alembic revision --autogenerate -m "descrição"`. **Revise a migration gerada** antes de
+  commitar: o autogenerate não detecta tudo (renomear coluna, por exemplo, vira drop + add).
+- `uv run alembic upgrade head` aplica; `uv run alembic check` confirma que modelos e migrations batem
+  (o CI roda os dois).
+- A URL vem sempre do `Settings`; o `alembic.ini` não tem URL.
+
 ## Testes
 
 - pytest. Serviços com regra de negócio têm teste.
 - Testes que tocam o banco usam um banco separado (`DATABASE_URL_TEST`) e limpam os dados entre os testes.
+  Use as fixtures `session` e `client` do `tests/conftest.py`: elas criam o banco `*_test` se faltar,
+  aplicam as migrations e fazem `TRUNCATE` depois de cada teste.
 - Nenhum teste chama a rede: o LLM é sempre o `FakeProvider`, e o OAuth do GitHub é mockado.
 
 ## Qualidade

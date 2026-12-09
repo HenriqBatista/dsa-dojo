@@ -10,6 +10,8 @@ class Settings(BaseSettings):
 
     env: str = "dev"
     database_url: str = "postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5432/dsa_dojo"
+    # Banco separado dos testes: o conftest cria se não existir e limpa entre os testes.
+    database_url_test: str = "postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5432/dsa_dojo_test"
 
 
 @lru_cache
