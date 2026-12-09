@@ -1,7 +1,7 @@
 # Tarefas futuras
 
 Lista de funcionalidades do DSA Dojo, na ordem das fases. Cada fase vira um PR (ou poucos). Última
-revisão em 07/12/2026.
+revisão em 09/12/2026.
 
 **Legenda**
 
@@ -39,7 +39,8 @@ revisão em 07/12/2026.
   o código de cada linguagem e as submissões (no máximo 30 por problema). O problema conta como
   resolvido no primeiro Submeter com todos os casos passando; a página inicial mostra "Resolvido" ou
   "Tentado".
-- ⬜ **ADR** da biblioteca de dados no cliente e do shadcn/ui.
+- ✅ **ADR** da biblioteca de dados no cliente e do shadcn/ui: TanStack Query, sem shadcn/ui
+  ([0009](adr/0009-tanstack-query-sem-shadcn.md)).
 
 ## Fase 2: API, login e progresso
 

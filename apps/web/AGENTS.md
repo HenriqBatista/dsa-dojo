@@ -30,7 +30,6 @@ src/
   app/                  rotas do App Router: /, /tracks/[slug], /problems/[slug], /review
   features/<area>/      tudo de uma área: componentes, hooks e chamadas à API
                         (problem, editor, runner, tutor, progress, tracks)
-  components/ui/        componentes do shadcn, gerados pelo CLI (a definir na F1)
   components/           componentes próprios reutilizáveis
   lib/                  api.ts (fetch base), content.ts (leitura de @dsa-dojo/content), utils.ts
 ```
@@ -50,10 +49,15 @@ src/
 - O Pyodide é carregado de forma lazy (só quando a linguagem for Python) e reaproveitado entre execuções.
 - O editor (Monaco) é carregado só no cliente (`dynamic(..., { ssr: false })`).
 
-## Dados e estado (a definir na F1)
+## Dados e componentes
 
-A biblioteca de dados no cliente (TanStack Query, provavelmente) e o uso do shadcn/ui são decididos
-na F1 e registrados num ADR. Até lá, não adicione bibliotecas de estado nem de componentes.
+Decidido no [ADR 0009](../../docs/adr/0009-tanstack-query-sem-shadcn.md).
+
+- **TanStack Query** para os dados da API (entra na Fase 2): `lib/api.ts` faz o `fetch` e os hooks de
+  `features/<area>/` usam `useQuery`/`useMutation`. Componente nenhum importa o TanStack Query direto.
+  O conteúdo segue lido no servidor e o streaming do tutor (SSE) fica fora do Query.
+- **Sem shadcn/ui** e sem outra biblioteca de componentes: os componentes são próprios e seguem o
+  `DESIGN.md`. Precisa de um primitivo acessível complexo (diálogo, popover)? Pergunte antes.
 
 ## UI
 
