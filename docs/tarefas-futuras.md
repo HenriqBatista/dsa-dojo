@@ -27,7 +27,7 @@ revisão em 07/12/2026.
 
 - ✅ **Conteúdo do Two Sum**: enunciado, raciocínio guiado, testes, starters e soluções em TS e Python.
 - ✅ **`validate-content` executa as soluções** de referência (TS e Python) contra todos os casos.
-- ⬜ **Runner de TS/JS** em Web Worker (sucrase), com console capturado, erro com linha, diff e timeout.
+- ✅ **Runner de TS/JS** em Web Worker (sucrase), com console capturado, erro com linha, diff e timeout.
 - ⬜ **Runner de Python** com Pyodide (lazy, em cache).
 - 🟡 **Tela de problema** (`/problems/[slug]`): cartão de procedimento com o enunciado como item 0, os
   passos sob tampas que abrem segurando (700 ms) e Soluções no fim (1500 ms); trilho de passos, Monaco,

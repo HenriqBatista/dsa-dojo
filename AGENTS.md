@@ -10,8 +10,8 @@ socrático ajuda sem entregar a resposta.
 O projeto também é o laboratório do Henrique para aprender **Python e LLMs** (a API e o tutor), e
 fica público como portfólio.
 
-As instruções para agentes ficam nos `AGENTS.md` (raiz, `apps/api`, `apps/web` e
-`packages/content`), lidos por qualquer agente. Cada pasta tem também um `CLAUDE.md` que só contém
+As instruções para agentes ficam nos `AGENTS.md` (raiz, `apps/api`, `apps/web`,
+`packages/runner` e `packages/content`), lidos por qualquer agente. Cada pasta tem também um `CLAUDE.md` que só contém
 `@AGENTS.md`: o Claude Code procura o `CLAUDE.md` e, com essa linha, importa o `AGENTS.md`.
 **Edite sempre o `AGENTS.md`**, nunca o `CLAUDE.md`.
 
@@ -20,7 +20,7 @@ As instruções para agentes ficam nos `AGENTS.md` (raiz, `apps/api`, `apps/web`
 ```
 apps/web/          Frontend: Next.js (App Router) + Tailwind + Monaco         → ver apps/web/AGENTS.md
 apps/api/          Backend: Python + FastAPI (uv) + SQLModel + tutor de IA     → ver apps/api/AGENTS.md
-packages/runner    Execução do código do usuário (Worker + Pyodide), comparadores, helpers
+packages/runner    Execução do código do usuário (Worker + Pyodide), comparadores → ver packages/runner/AGENTS.md
 packages/content   Trilhas e problemas (MDX/JSON), schema Zod e validação     → ver packages/content/AGENTS.md
 docs/              tarefas-futuras.md (roadmap) e adr/ (decisões)
 ```
