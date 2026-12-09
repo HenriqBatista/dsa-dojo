@@ -1,7 +1,6 @@
 // Núcleo da execução de JS já transpilado. Roda dentro do Worker (e nos testes, em Node);
 // nunca deve ser chamado na thread principal da página com código do usuário.
-import { compare } from '../compare';
-import { diffValues } from '../diff';
+import { judgeCase } from '../judge';
 import type { CaseResult, CompareMode, LogLevel, LogLine, RunError, TestCase } from '../types';
 
 const SOURCE_URL = 'solution.ts';
@@ -107,18 +106,18 @@ export function runCase(
   index: number,
   mode: CompareMode,
 ): CaseResult {
-  const base = { index, hidden: testCase.hidden ?? false, expected: testCase.expected };
   // Clona a entrada: uma solução que altere o array não contamina os outros casos.
   const args = structuredClone(testCase.input);
   const start = performance.now();
   try {
     const got = cloneable(fn(...args));
-    const timeMs = performance.now() - start;
-    const logs = sink.take();
-    if (compare(got, testCase.expected, mode)) return { ...base, status: 'pass', got, logs, timeMs };
-    return { ...base, status: 'fail', got, diff: diffValues(testCase.expected, got, mode), logs, timeMs };
+    return judgeCase(testCase, index, mode, { got, logs: sink.take(), timeMs: performance.now() - start });
   } catch (e) {
-    return { ...base, status: 'error', error: toRunError(e), logs: sink.take(), timeMs: performance.now() - start };
+    return judgeCase(testCase, index, mode, {
+      error: toRunError(e),
+      logs: sink.take(),
+      timeMs: performance.now() - start,
+    });
   }
 }
 
