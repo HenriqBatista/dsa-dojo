@@ -26,3 +26,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0006](0006-deploy-vercel-render-neon.md)           | Deploy na Vercel, no Render e no Neon                | aceita | 2026-12-07 |
 | [0007](0007-biome.md)                               | Biome para lint e formatação                         | aceita | 2026-12-07 |
 | [0008](0008-codigo-em-ingles-texto-em-portugues.md) | Código em inglês, texto em português                 | aceita | 2026-12-07 |
+| [0009](0009-tanstack-query-sem-shadcn.md)           | TanStack Query no cliente, sem shadcn/ui             | aceita | 2026-12-09 |
