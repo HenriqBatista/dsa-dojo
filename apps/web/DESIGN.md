@@ -127,6 +127,27 @@ typography: "{typography.label}"
 rounded: "{rounded.none}"
 height: "36px"
 padding: "0 8px"
+annunciator-error:
+backgroundColor: "{colors.fail-lens}"
+textColor: "{colors.fail}"
+typography: "{typography.label}"
+rounded: "{rounded.none}"
+height: "36px"
+padding: "0 8px"
+annunciator-timeout:
+backgroundColor: "{colors.fail-lens}"
+textColor: "{colors.fail}"
+typography: "{typography.label}"
+rounded: "{rounded.none}"
+height: "36px"
+padding: "0 8px"
+annunciator-skipped:
+backgroundColor: "{colors.tone-1}"
+textColor: "{colors.tone-6}"
+typography: "{typography.label}"
+rounded: "{rounded.none}"
+height: "36px"
+padding: "0 8px"
 segment-active:
 backgroundColor: "{colors.tone-8}"
 textColor: "{colors.tone-0}"
@@ -142,6 +163,26 @@ padding: "0 16px"
 segment-inactive-hover:
 backgroundColor: "{colors.tone-1}"
 textColor: "{colors.tone-8}"
+command-outline:
+backgroundColor: "{colors.tone-0}"
+textColor: "{colors.tone-8}"
+typography: "{typography.command}"
+rounded: "{rounded.none}"
+height: "36px"
+padding: "0 12px"
+command-outline-hover:
+backgroundColor: "{colors.tone-1}"
+textColor: "{colors.tone-8}"
+command-solid:
+backgroundColor: "{colors.tone-8}"
+textColor: "{colors.tone-0}"
+typography: "{typography.command}"
+rounded: "{rounded.none}"
+height: "36px"
+padding: "0 12px"
+command-solid-hover:
+backgroundColor: "{colors.tone-7}"
+textColor: "{colors.tone-0}"
 command-outline-disabled:
 backgroundColor: "{colors.tone-0}"
 textColor: "{colors.tone-5}"
@@ -237,7 +278,7 @@ No tema escuro a escala inverte: `tone-0` `oklch(17% 0.006 145)`, `tone-1` `oklc
 
 **The Guard Stripe Rule.** Listras amarelo-e-tinta existem só em tampas de segurança e nas estações do trilho que representam uma tampa. Listra vermelha é exclusiva da tampa das Soluções. O amarelo sólido é sinal momentâneo (seleção, acendimento), nunca fundo de superfície nem cor de marca.
 
-**The Annunciator Rule.** Verde e âmbar significam resultado de teste. Uma lente sempre traz ícone e texto em caixa alta condensada ("Passou", "Falhou", "Aguardando"); a cor nunca fala sozinha.
+**The Annunciator Rule.** Verde e âmbar significam resultado de teste. Uma lente sempre traz ícone e texto em caixa alta condensada ("Passou", "Falhou", "Erro", "Tempo", "Não rodou", "Aguardando"); a cor nunca fala sozinha. Erro e tempo esgotado são resultados, então usam a lente âmbar com ícone e texto próprios; "Não rodou" e "Rodando" são neutros.
 
 ## Typography
 
@@ -301,9 +342,11 @@ Raio zero em tudo (`--radius-*: initial`): botões, lentes, tampas, estações, 
 Comandos de painel: retangulares, condensados, em caixa alta.
 
 - **Shape:** raio zero; altura de 36px; ícone lucide de 14px com traço 2 antes do texto.
-- **Comando com contorno** (Rodar): borda de 1px `tone-3`, texto `command`.
-- **Comando sólido** (Submeter): fundo `tone-2`.
-- **Desabilitado:** `aria-disabled`, cursor `not-allowed`, texto `tone-5`, e o `title` diz o atalho e o motivo ("Rodar os casos visíveis (Ctrl+Enter). Runner em construção…"). O estado habilitado ainda não foi construído.
+- **Comando com contorno** (Rodar): borda de 1px `tone-3`, texto `ink`, hover `tone-1`.
+- **Comando sólido** (Submeter, a ação principal): fundo `ink`, texto `paper`, hover `tone-7`.
+- **Atalhos no `title`:** Rodar é Ctrl/Cmd+Enter e Submeter é Ctrl/Cmd+Shift+Enter, dentro e fora do editor (no Monaco eles substituem o "inserir linha abaixo").
+- **Executando:** o comando que roda troca o ícone pelo `LoaderCircle` girando (traço 1.75) e o rótulo por "Rodando…" ("Carregando Python…" na primeira execução em Python), com `aria-busy`. Os dois comandos ficam `aria-disabled` (o outro com opacidade 60%) e ignoram cliques e atalhos até terminar: uma execução por vez.
+- **Desabilitado:** `aria-disabled`, cursor `not-allowed`; continua focável, e o `title` diz o atalho.
 - **Segmentos** (TS/PY na bancada): células de altura cheia separadas por fio; ativo em `ink` com texto `paper`; inativo `tone-6`, hover em `tone-1`/`ink`. Foco visível herdado do rádio por `has-[:focus-visible]`.
 - **Abas** (linguagem da solução): sublinhado de 2px em `ink` no ativo; inativo `tone-5`.
 
@@ -321,7 +364,13 @@ A tampa listrada sobre cada passo fechado.
 ### Anunciador
 
 - **Forma:** lente retangular de 36px de altura e no mínimo 7.5rem, borda de 1px, raio zero.
-- **Estados:** em espera (`tone-1`, borda `rule`, texto `tone-6`, ícone de traço), passou (`pass-lens`/`pass`, ícone de check), falhou (`fail-lens`/`fail`, ícone de X). Ícone de 14px com traço 2.5 e texto em `label`.
+- **Estados:** em espera (`tone-1`, borda `rule`, texto `tone-6`, ícone de traço), rodando (neutra, `LoaderCircle` girando com traço 1.75), passou (`pass-lens`/`pass`, ícone de check), falhou (`fail-lens`/`fail`, ícone de X), erro (lente âmbar, `TriangleAlert`), tempo (lente âmbar, `Timer`) e não rodou (neutra, `Ban`). Ícone de 14px com traço 2.5 e texto em `label`.
+- **No card do caso:** abaixo do esperado, a linha "obtido" em `fail` (só quando falhou) ou "erro" com a mensagem e "(linha N)" (erro e tempo).
+- **Placar dos ocultos** (só depois de Submeter): uma faixa em `paper` com "Ocultos", "6/7 passaram" em mono e a lente geral; abaixo, "Oculto 3 · Falhou" para cada um que não passou. Dos ocultos nunca aparecem entrada, esperado, obtido, mensagem de erro nem console.
+
+### Console
+
+Embaixo do painel de testes, em mono 0.75rem `tone-6`, com `role="log"`. A primeira linha (em `ink`, seminegrito) é o cabeçalho da execução: "Submeter · Python · 9/10 passaram · 28 ms". Depois vêm os logs do topo do módulo e os de cada caso visível, prefixados com "caso N ›" em `tone-5`. Linhas de erro levam o rótulo "ERRO" em `label` `tone-8`, sem depender de cor. Antes da primeira execução, o console explica Rodar, Submeter e os atalhos. Um parágrafo `sr-only` com `aria-live="polite"` anuncia o resumo ("Rodar: 3 de 3 casos passaram.").
 
 ### Cards / Containers
 
