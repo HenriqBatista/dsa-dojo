@@ -26,5 +26,9 @@ export function useLocalCode(slug: string, lang: Lang, starter: string) {
     window.localStorage.removeItem(storageKey(slug, lang));
   }, [slug, lang, starter]);
 
-  return { code, change, reset };
+  // O código salvo é a fonte da verdade (cada mudança é gravada na hora). Quem executa lê daqui, e não
+  // do estado do render: um clique durante a hidratação ainda veria o starter no estado.
+  const read = useCallback(() => window.localStorage.getItem(storageKey(slug, lang)) ?? starter, [slug, lang, starter]);
+
+  return { code, change, reset, read };
 }
