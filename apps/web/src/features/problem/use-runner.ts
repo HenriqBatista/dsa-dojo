@@ -1,6 +1,6 @@
 'use client';
 
-import { preloadPython, type RunRequest, run, type TestCase } from '@dsa-dojo/runner';
+import { preloadPython, type RunRequest, type RunResult, run, type TestCase } from '@dsa-dojo/runner';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAllTests } from '@/app/problems/[slug]/actions';
 import { buildReport, type RunKind, type RunReport } from './run-report';
@@ -9,13 +9,20 @@ import type { Lang, ProblemView } from './types';
 export type RunnerPhase = 'idle' | 'loading-python' | 'running';
 
 /** Liga a tela ao runner: Rodar (casos visíveis) e Submeter (todos). Uma execução por vez. */
-export function useRunner(problem: ProblemView, lang: Lang, readCode: () => string) {
+type UseRunnerOptions = {
+  /** Chamado depois de cada Submeter que chegou a rodar o código do usuário (não em falha do runner). */
+  onSubmitted?: (result: RunResult, code: string, lang: Lang) => void;
+};
+
+export function useRunner(problem: ProblemView, lang: Lang, readCode: () => string, options: UseRunnerOptions = {}) {
   const [phase, setPhase] = useState<RunnerPhase>('idle');
   const [running, setRunning] = useState<RunKind | null>(null);
   const [report, setReport] = useState<RunReport | null>(null);
   const busy = useRef(false);
   const pythonReady = useRef(false);
   const { slug, functionName, compare } = problem.meta;
+  const onSubmitted = useRef(options.onSubmitted);
+  onSubmitted.current = options.onSubmitted;
 
   // O Python leva segundos para carregar: aquece assim que o usuário escolhe a linguagem.
   useEffect(() => {
@@ -44,9 +51,11 @@ export function useRunner(problem: ProblemView, lang: Lang, readCode: () => stri
           pythonReady.current = await preloadPython();
           setPhase('running');
         }
-        const request: RunRequest = { lang, code: readCode(), functionName: functionName[lang], cases, compare };
+        const code = readCode();
+        const request: RunRequest = { lang, code, functionName: functionName[lang], cases, compare };
         const result = await run(request);
         setReport(buildReport(result, kind, lang));
+        if (kind === 'submit' && result.status !== 'error') onSubmitted.current?.(result, code, lang);
         // Depois de um timeout ou de uma falha, o Worker de Python é descartado: recarrega em segundo plano.
         if (lang === 'py' && (result.status === 'timeout' || result.status === 'error')) {
           pythonReady.current = false;

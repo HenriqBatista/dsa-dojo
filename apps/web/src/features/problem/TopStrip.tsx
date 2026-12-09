@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, LoaderCircle, Play, Send } from 'lucide-react';
+import { Check, ChevronRight, LoaderCircle, Play, Send } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import type { RunKind } from './run-report';
@@ -14,6 +14,8 @@ type TopStripProps = {
   openedSteps: number;
   totalSteps: number;
   solutionOpened: boolean;
+  attempts: number;
+  solved: boolean;
   phase: RunnerPhase;
   running: RunKind | null;
   onRun: () => void;
@@ -49,6 +51,8 @@ export function TopStrip({
   openedSteps,
   totalSteps,
   solutionOpened,
+  attempts,
+  solved,
   phase,
   running,
   onRun,
@@ -85,6 +89,25 @@ export function TopStrip({
             {openedSteps}/{totalSteps}
             <span className="sr-only"> passos abertos</span>
             {solutionOpened && <span className="ml-1.5 text-guard-heavy">+ solução</span>}
+          </span>
+        </Instrument>
+        <Instrument label="Estado" pulseKey={startedAt === null ? undefined : solved ? 'solved' : 'open'}>
+          <span aria-live="polite" className="flex items-center gap-1">
+            {solved ? (
+              <>
+                <Check aria-hidden className="size-3.5 text-pass" strokeWidth={2.5} />
+                <span className="font-label text-xs font-semibold uppercase tracking-[0.12em] text-pass">
+                  Resolvido
+                </span>
+              </>
+            ) : attempts === 0 ? (
+              <>
+                <span aria-hidden>–</span>
+                <span className="sr-only">Nenhuma submissão</span>
+              </>
+            ) : (
+              `${attempts} ${attempts === 1 ? 'tentativa' : 'tentativas'}`
+            )}
           </span>
         </Instrument>
         <div className="hidden items-center gap-2 border-l border-rule px-4 lg:flex">

@@ -1,36 +1,37 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import {
+  addSubmission,
+  emptyProgress,
+  type ProblemProgress,
+  parseProgress,
+  type SubmissionInput,
+} from './progress-store';
 
-// Progresso local (localStorage) até a API existir. Guarda quando cada passo
-// foi aberto, em milissegundos desde a primeira visita ao problema.
-export type ProblemProgress = {
-  startedAt: number;
-  openedSteps: Record<number, number>;
-  solutionOpenedAt: number | null;
-};
+export type { ProblemProgress, Submission } from './progress-store';
 
-const storageKey = (slug: string) => `dsa-dojo:progress:${slug}`;
-
-function isProgress(value: unknown): value is ProblemProgress {
-  if (typeof value !== 'object' || value === null) return false;
-  const record = value as Record<string, unknown>;
-  return (
-    typeof record.startedAt === 'number' &&
-    typeof record.openedSteps === 'object' &&
-    record.openedSteps !== null &&
-    (record.solutionOpenedAt === null || typeof record.solutionOpenedAt === 'number')
-  );
-}
+// Progresso local (localStorage) até a API existir. O formato e as transições ficam em progress-store.ts.
+export const progressStorageKey = (slug: string) => `dsa-dojo:progress:${slug}`;
+const storageKey = progressStorageKey;
 
 function readProgress(slug: string): ProblemProgress {
   try {
-    const parsed: unknown = JSON.parse(window.localStorage.getItem(storageKey(slug)) ?? 'null');
-    if (isProgress(parsed)) return parsed;
+    const parsed = parseProgress(JSON.parse(window.localStorage.getItem(storageKey(slug)) ?? 'null'));
+    if (parsed) return parsed;
   } catch {
     // Valor corrompido: recomeça.
   }
-  return { startedAt: Date.now(), openedSteps: {}, solutionOpenedAt: null };
+  return emptyProgress(Date.now());
+}
+
+/** Lê o progresso sem criar nem gravar nada (para a página inicial). */
+export function peekProgress(slug: string): ProblemProgress | null {
+  try {
+    return parseProgress(JSON.parse(window.localStorage.getItem(storageKey(slug)) ?? 'null'));
+  } catch {
+    return null;
+  }
 }
 
 export function useProblemProgress(slug: string) {
@@ -72,7 +73,12 @@ export function useProblemProgress(slug: string) {
     [update],
   );
 
-  return { progress, openStep, openSolution };
+  const recordSubmission = useCallback(
+    (entry: SubmissionInput) => update((current) => addSubmission(current, entry, Date.now())),
+    [update],
+  );
+
+  return { progress, openStep, openSolution, recordSubmission };
 }
 
 export function useElapsed(startedAt: number | null): number {

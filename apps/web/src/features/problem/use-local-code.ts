@@ -30,5 +30,14 @@ export function useLocalCode(slug: string, lang: Lang, starter: string) {
   // do estado do render: um clique durante a hidratação ainda veria o starter no estado.
   const read = useCallback(() => window.localStorage.getItem(storageKey(slug, lang)) ?? starter, [slug, lang, starter]);
 
-  return { code, change, reset, read };
+  // Põe um código salvo (do Histórico) na linguagem dele; se for a linguagem aberta, aparece na hora.
+  const load = useCallback(
+    (target: Lang, value: string) => {
+      window.localStorage.setItem(storageKey(slug, target), value);
+      if (target === lang) setCode(value);
+    },
+    [slug, lang],
+  );
+
+  return { code, change, reset, read, load };
 }

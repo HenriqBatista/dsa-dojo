@@ -29,13 +29,16 @@ revisão em 07/12/2026.
 - ✅ **`validate-content` executa as soluções** de referência (TS e Python) contra todos os casos.
 - ✅ **Runner de TS/JS** em Web Worker (sucrase), com console capturado, erro com linha, diff e timeout.
 - ✅ **Runner de Python** com Pyodide servido pelo próprio app, num Worker aquecido e com o mesmo contrato do runner de TS.
-- 🟡 **Tela de problema** (`/problems/[slug]`): cartão de procedimento com o enunciado como item 0, os
+- ✅ **Tela de problema** (`/problems/[slug]`): cartão de procedimento com o enunciado como item 0, os
   passos sob tampas que abrem segurando (700 ms) e Soluções no fim (1500 ms); trilho de passos, Monaco
   e painel de anunciadores; no celular, só leitura. **Rodar** (casos visíveis, Ctrl+Enter) e
-  **Submeter** (todos, Ctrl+Shift+Enter; dos ocultos, só o placar) já rodam em TS e Python, com o
-  console. Falta a vista de Histórico (#7).
-- 🟡 **Progresso local** (localStorage), até a API existir. Já guarda os passos abertos (com o tempo), a
-  solução aberta e o código de cada linguagem. Falta registrar as submissões.
+  **Submeter** (todos, Ctrl+Shift+Enter; dos ocultos, só o placar) rodam em TS e Python, com o
+  console. A aba **Histórico** mostra as tentativas, da mais recente para a mais antiga, e carrega o
+  código de qualquer uma no editor.
+- ✅ **Progresso local** (localStorage), até a API existir: passos abertos (com o tempo), solução aberta,
+  o código de cada linguagem e as submissões (no máximo 30 por problema). O problema conta como
+  resolvido no primeiro Submeter com todos os casos passando; a página inicial mostra "Resolvido" ou
+  "Tentado".
 - ⬜ **ADR** da biblioteca de dados no cliente e do shadcn/ui.
 
 ## Fase 2: API, login e progresso

@@ -295,7 +295,7 @@ No tema escuro a escala inverte: `tone-0` `oklch(17% 0.006 145)`, `tone-1` `oklc
 - **Title** (Barlow Condensed 600, 0.9375rem, caixa alta, 0.06em): nome de cada linha do checklist e títulos de seção ("Seu código").
 - **Step number** (Barlow Condensed 600, 1.125rem, tabular, `tone-5`): a coluna de números do checklist (0, 1–7, S) e da lista de problemas.
 - **Command** (Barlow Condensed 600, 0.875rem, caixa alta, 0.08em): botões, segmentos TS/PY, abas e a placa da tampa (0.8125rem, 0.1em).
-- **Label** (Barlow Condensed 600, 0.75rem, caixa alta, 0.12em): lentes de anunciador, "Casos de teste"; o mobiliário do cartão usa 0.6875rem. **Label sm** (0.625rem, 0.14em) só nos rótulos de instrumento (TEMPO, AJUDA).
+- **Label** (Barlow Condensed 600, 0.75rem, caixa alta, 0.12em): lentes de anunciador, "Casos de teste"; o mobiliário do cartão usa 0.6875rem. **Label sm** (0.625rem, 0.14em) só nos rótulos de instrumento (TEMPO, AJUDA, ESTADO).
 - **Body** (Barlow 400, 1rem, entrelinha 1.6, `tone-7`): prosa do enunciado e dos passos; parágrafos separados por 0.85em; negrito 600 em `tone-8`; listas com marcador quadrado. Subtítulos dentro da prosa usam a voz de Title em 0.875rem, 0.08em.
 - **Body sm** (Barlow, 0.875rem) e dica (0.75rem, `tone-6`): navegação, avisos, texto sob as tampas.
 - **Data** (JetBrains Mono, 0.75rem, tabular): estado e hora de cada linha, valores dos casos, console; instrumentos em 0.875rem.
@@ -348,7 +348,7 @@ Comandos de painel: retangulares, condensados, em caixa alta.
 - **Executando:** o comando que roda troca o ícone pelo `LoaderCircle` girando (traço 1.75) e o rótulo por "Rodando…" ("Carregando Python…" na primeira execução em Python), com `aria-busy`. Os dois comandos ficam `aria-disabled` (o outro com opacidade 60%) e ignoram cliques e atalhos até terminar: uma execução por vez.
 - **Desabilitado:** `aria-disabled`, cursor `not-allowed`; continua focável, e o `title` diz o atalho.
 - **Segmentos** (TS/PY na bancada): células de altura cheia separadas por fio; ativo em `ink` com texto `paper`; inativo `tone-6`, hover em `tone-1`/`ink`. Foco visível herdado do rádio por `has-[:focus-visible]`.
-- **Abas** (linguagem da solução): sublinhado de 2px em `ink` no ativo; inativo `tone-5`.
+- **Abas** (linguagem da solução; "Casos de teste" e "Histórico (n)" no painel da bancada): sublinhado de 2px em `ink` no ativo; inativo `tone-5`. No painel, as abas usam `label` e se movem com as setas, Home e End; depois de Rodar ou Submeter, o painel volta para os Casos.
 
 ### Tampa de segurança (signature)
 
@@ -367,6 +367,14 @@ A tampa listrada sobre cada passo fechado.
 - **Estados:** em espera (`tone-1`, borda `rule`, texto `tone-6`, ícone de traço), rodando (neutra, `LoaderCircle` girando com traço 1.75), passou (`pass-lens`/`pass`, ícone de check), falhou (`fail-lens`/`fail`, ícone de X), erro (lente âmbar, `TriangleAlert`), tempo (lente âmbar, `Timer`) e não rodou (neutra, `Ban`). Ícone de 14px com traço 2.5 e texto em `label`.
 - **No card do caso:** abaixo do esperado, a linha "obtido" em `fail` (só quando falhou) ou "erro" com a mensagem e "(linha N)" (erro e tempo).
 - **Placar dos ocultos** (só depois de Submeter): uma faixa em `paper` com "Ocultos", "6/7 passaram" em mono e a lente geral; abaixo, "Oculto 3 · Falhou" para cada um que não passou. Dos ocultos nunca aparecem entrada, esperado, obtido, mensagem de erro nem console.
+
+### Linha de tentativa (Histórico)
+
+Uma linha de checklist por submissão, da mais recente para a mais antiga, sobre `paper`, separadas por fio. Da esquerda para a direita: o chevron de disclosure (gira 90° ao abrir, `aria-expanded`), o número ("#3") em `label` `tone-5`, e em mono 0.75rem tabular a data e a hora ("09/12 15:01", `tone-8`), o tempo desde o início ("10:15", `tone-6`), a linguagem em `label` `ink`, o placar ("9/10 passaram" ou "erro de compilação") e a ajuda usada ("2/7 passos", com "+ solução" em `guard-heavy`); a lente fica à direita (Passou, Falhou, Erro ou Tempo). Aberta, mostra o código da tentativa num bloco `tone-1` com fio, só para leitura e com rolagem a partir de 16rem, e o comando com contorno "Segure para carregar no editor" (700 ms, a varredura em tinta do "restaurar"), que troca para a linguagem da tentativa e substitui o código dela. Sem tentativas, o painel diz como gravar a primeira.
+
+### Instrumento Estado e selo de resolvido
+
+O terceiro instrumento da faixa do topo, depois de TEMPO e AJUDA: "–" antes da primeira submissão, "n tentativas" depois e, a partir do primeiro Submeter com tudo passando, um check de 14px (traço 2.5) com "Resolvido" em `label` `pass`. Acende uma vez, como AJUDA, quando o problema é resolvido. Na página inicial, cada problema mostra o mesmo selo (check e "Resolvido" em `pass`) ou "Tentado" (`CircleDashed`, `tone-6`), lido do navegador depois da hidratação; sem progresso, nada aparece.
 
 ### Console
 
