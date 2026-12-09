@@ -31,4 +31,6 @@ export const testsSchema = z
   )
   .min(1);
 
+export type PatternSlug = (typeof patternSlugs)[number];
 export type ProblemMeta = z.infer<typeof problemMetaSchema>;
+export type TestCase = z.infer<typeof testsSchema>[number];

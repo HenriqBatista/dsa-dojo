@@ -1,0 +1,96 @@
+<Step title="Entender o problema">
+
+Com outras palavras: numa lista de números, ache **duas posições diferentes** cujos valores somam o
+alvo e devolva essas posições.
+
+- **Entra:** uma lista `nums` e um número `target`.
+- **Sai:** dois índices `[i, j]`, com `i < j`.
+- **Garantia:** sempre existe exatamente um par. Você nunca precisa tratar "não achei".
+
+Repare no que o problema pede de volta: índices, e não os valores. Isso muda o que você precisa
+guardar enquanto procura?
+
+</Step>
+
+<Step title="Exemplos e casos de borda">
+
+Resolva à mão `nums = [4, 9, 2, 7]`, `target = 9`. Olhando o `2`, qual número você precisa
+encontrar? Ele está na lista? Em que posição?
+
+Agora pense nas bordas antes de escrever qualquer código:
+
+- **Dois elementos só:** `[1, 2]` com alvo `3`. O par é a lista inteira.
+- **Repetidos:** `[5, 5, 1]` com alvo `10`. Dois itens iguais formam um par válido.
+- **O mesmo item duas vezes:** `[3, 2, 4]` com alvo `6`. `3 + 3 = 6`, mas o `3` aparece uma vez só.
+  A resposta certa é `[1, 2]`.
+- **Negativos e zero:** `[0, 7, 0]` com alvo `0`.
+
+Qual desses casos você acha que a primeira solução vai errar?
+
+</Step>
+
+<Step title="Força bruta">
+
+A primeira ideia que funciona: testar **todos os pares**.
+
+Para cada posição `i`, olhe cada posição `j` depois dela. Se `nums[i] + nums[j]` der o alvo,
+devolva `[i, j]`. Começar `j` em `i + 1` resolve, de uma vez, o "mesmo item duas vezes" e a ordem
+`i < j`.
+
+Quantos pares existem numa lista de `n` elementos? Mais ou menos `n²/2`. Com `n = 10⁴`, são cerca de
+50 milhões de somas. Tempo **O(n²)**, espaço **O(1)**.
+
+Escreva essa versão no editor. Ela é a sua rede de segurança.
+
+</Step>
+
+<Step title="Gargalo">
+
+Olhe o que o laço interno faz para um `nums[i]` fixo: ele percorre o resto da lista procurando
+**um valor específico**, o `target - nums[i]`.
+
+Esse valor é conhecido assim que você olha para `nums[i]`. O trabalho repetido é a **busca**:
+a cada passo do laço de fora, você varre a lista de novo atrás de um número que já sabe qual é.
+
+Se você pudesse perguntar "esse número existe?" sem varrer nada, o que sobraria do algoritmo?
+
+</Step>
+
+<Step title="Ideia-chave">
+
+Perguntar "esse valor existe e onde está?" em tempo constante é exatamente o trabalho de um
+**hash map** (`Map` em TypeScript, `dict` em Python): valor → índice.
+
+Mas e se você guardasse no mapa **só o que já viu**? Ao chegar em `nums[i]`, o par dele, se estiver
+antes, já está no mapa.
+
+Pense no caso `[3, 2, 4]` com alvo `6`: se você consultar o mapa **antes** de inserir o elemento
+atual, o `3` consegue se casar com ele mesmo?
+
+</Step>
+
+<Step title="Otimização">
+
+Uma passada só, consultando antes de inserir:
+
+1. Crie um mapa vazio de valor → índice.
+2. Para cada posição `i`, da esquerda para a direita:
+   1. Calcule o complemento: `target - nums[i]`.
+   2. Se o complemento já está no mapa, a resposta é `[mapa[complemento], i]`. O índice guardado é
+      sempre menor que `i`, então a ordem já sai certa.
+   3. Senão, guarde `nums[i] → i` no mapa.
+
+E com repetidos, como `[5, 5, 1]`? O segundo `5` encontra o primeiro no mapa antes de sobrescrevê-lo.
+
+</Step>
+
+<Step title="Complexidade">
+
+- **Tempo: O(n).** Cada elemento é visitado uma vez, e cada consulta ou inserção no hash map custa
+  O(1) em média.
+- **Espaço: O(n).** No pior caso, o par está no fim e o mapa guarda quase todos os elementos.
+
+A troca do padrão Arrays & Hashing aparece aqui: você gasta memória (o mapa) para não repetir
+trabalho (a busca). De ~50 milhões de somas para ~10 mil consultas.
+
+</Step>

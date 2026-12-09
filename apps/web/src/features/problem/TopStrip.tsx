@@ -1,0 +1,98 @@
+'use client';
+
+import { ChevronRight, Play, Send } from 'lucide-react';
+import Link from 'next/link';
+import { type ReactNode, useState } from 'react';
+import { formatClock, useElapsed } from './use-problem-progress';
+
+type TopStripProps = {
+  patternName: string;
+  title: string;
+  startedAt: number | null;
+  openedSteps: number;
+  totalSteps: number;
+  solutionOpened: boolean;
+};
+
+const runnerPending = 'Runner em construção: chega na Fase 1.';
+
+function Instrument({ label, children, pulseKey }: { label: string; children: ReactNode; pulseKey?: string }) {
+  // Quando o valor muda (um passo acabou de abrir), a célula acende uma vez e apaga.
+  const [pulse, setPulse] = useState<string | undefined>(undefined);
+  const [last, setLast] = useState(pulseKey);
+  if (pulseKey !== last) {
+    setLast(pulseKey);
+    if (last !== undefined) setPulse(pulseKey);
+  }
+  return (
+    <div
+      key={pulse}
+      className={`flex flex-col justify-center border-l border-rule px-4 ${
+        pulse ? 'motion-safe:animate-[acknowledge_1100ms_ease-out]' : ''
+      }`}
+    >
+      <span className="font-label text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-tone-5">{label}</span>
+      <span className="font-mono text-sm tabular-nums text-ink">{children}</span>
+    </div>
+  );
+}
+
+// Faixa do topo: identificação do cartão, instrumentos (tempo e ajuda) e os comandos.
+export function TopStrip({ patternName, title, startedAt, openedSteps, totalSteps, solutionOpened }: TopStripProps) {
+  const elapsed = useElapsed(startedAt);
+
+  return (
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-stretch border-b border-rule bg-paper">
+      <Link
+        href="/"
+        className="flex items-center px-5 font-label text-[0.9375rem] font-bold uppercase tracking-[0.16em] text-ink sm:px-6"
+      >
+        DSA Dojo
+      </Link>
+      <nav
+        aria-label="Localização"
+        className="hidden min-w-0 items-center gap-1.5 border-l border-rule pl-4 text-sm text-tone-6 md:flex"
+      >
+        <span className="truncate">{patternName}</span>
+        <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tone-4" strokeWidth={2} />
+        <span aria-current="page" className="truncate font-medium text-ink">
+          {title}
+        </span>
+      </nav>
+
+      <div className="ml-auto flex items-stretch">
+        <Instrument label="Tempo">{startedAt === null ? '–:––' : formatClock(elapsed)}</Instrument>
+        <Instrument
+          label="Ajuda"
+          pulseKey={startedAt === null ? undefined : `${openedSteps}:${solutionOpened ? 1 : 0}`}
+        >
+          <span aria-live="polite">
+            {openedSteps}/{totalSteps}
+            <span className="sr-only"> passos abertos</span>
+            {solutionOpened && <span className="ml-1.5 text-guard-heavy">+ solução</span>}
+          </span>
+        </Instrument>
+        <div className="hidden items-center gap-2 border-l border-rule px-4 lg:flex">
+          <button
+            type="button"
+            aria-disabled="true"
+            title={`Rodar os casos visíveis (Ctrl+Enter). ${runnerPending}`}
+            className="flex h-9 cursor-not-allowed items-center gap-1.5 border border-tone-3 px-3 font-label text-sm font-semibold uppercase tracking-[0.08em] text-tone-5"
+          >
+            <Play aria-hidden className="size-3.5" strokeWidth={2} />
+            Rodar
+          </button>
+          <button
+            type="button"
+            aria-disabled="true"
+            title={`Submeter todos os casos e gravar. ${runnerPending}`}
+            className="flex h-9 cursor-not-allowed items-center gap-1.5 bg-tone-2 px-3 font-label text-sm font-semibold uppercase tracking-[0.08em] text-tone-5"
+          >
+            <Send aria-hidden className="size-3.5" strokeWidth={2} />
+            Submeter
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

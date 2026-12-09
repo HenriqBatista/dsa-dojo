@@ -1,0 +1,153 @@
+'use client';
+
+import { Monitor, RotateCcw } from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { CodeEditor } from '@/features/editor/CodeEditor';
+import { NextGuardDock } from './NextGuardDock';
+import { ProcedureCard } from './ProcedureCard';
+import { StepRail } from './StepRail';
+import { TestPanel } from './TestPanel';
+import { TopStrip } from './TopStrip';
+import { type Lang, langNames, type ProblemView, type RenderedStep } from './types';
+import { useHold } from './use-hold';
+import { useLocalCode } from './use-local-code';
+import { useMediaQuery } from './use-media-query';
+import { useProblemProgress } from './use-problem-progress';
+
+type ProblemScreenProps = {
+  problem: ProblemView;
+  statement: ReactNode;
+  steps: RenderedStep[];
+};
+
+export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps) {
+  const { slug } = problem.meta;
+  const { progress, openStep, openSolution } = useProblemProgress(slug);
+  const [lang, setLang] = useState<Lang>('ts');
+  const { code, change, reset } = useLocalCode(slug, lang, problem.starters[lang]);
+  // O editor só existe no desktop; no celular a tela é para ler e pensar.
+  const isDesktop = useMediaQuery('(min-width: 64rem)');
+  const openedCount = Object.keys(progress?.openedSteps ?? {}).length;
+
+  return (
+    <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-clip">
+      <TopStrip
+        patternName={problem.patternName}
+        title={problem.meta.title}
+        startedAt={progress?.startedAt ?? null}
+        openedSteps={openedCount}
+        totalSteps={steps.length}
+        solutionOpened={(progress?.solutionOpenedAt ?? null) !== null}
+      />
+
+      <div className="flex-1 lg:grid lg:min-h-0 lg:grid-cols-[minmax(27rem,33rem)_1fr] lg:grid-rows-[minmax(0,1fr)]">
+        <div
+          data-card-column
+          className="lg:grid lg:grid-cols-[3.25rem_1fr] lg:overflow-y-auto lg:border-r lg:border-rule"
+        >
+          <StepRail titles={steps.map((step) => step.title)} progress={progress} />
+          <div className="mx-auto max-w-[44rem] lg:max-w-none lg:border-l lg:border-rule">
+            <ProcedureCard
+              problem={problem}
+              statement={statement}
+              steps={steps}
+              progress={progress}
+              lang={lang}
+              onLangChange={setLang}
+              onOpenStep={openStep}
+              onOpenSolution={openSolution}
+            />
+            <MobileBench code={code} />
+            <NextGuardDock titles={steps.map((step) => step.title)} progress={progress} onOpenStep={openStep} />
+          </div>
+        </div>
+
+        {isDesktop && (
+          <section aria-label="Bancada" className="flex min-h-0 min-w-0 flex-col">
+            <div className="flex h-11 shrink-0 items-stretch border-b border-rule">
+              <fieldset className="flex items-stretch">
+                <legend className="sr-only">Linguagem</legend>
+                {(['ts', 'py'] as const).map((option) => (
+                  <label
+                    key={option}
+                    className={`flex cursor-pointer items-center border-r border-rule px-4 font-label text-sm font-semibold uppercase tracking-[0.08em] has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-ink ${
+                      lang === option ? 'bg-ink text-paper' : 'text-tone-6 hover:bg-tone-1 hover:text-ink'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="lang"
+                      value={option}
+                      checked={lang === option}
+                      onChange={() => setLang(option)}
+                      className="sr-only"
+                    />
+                    {langNames[option]}
+                  </label>
+                ))}
+              </fieldset>
+              <span className="flex items-center px-4 font-mono text-xs text-tone-5">
+                {slug}.{lang}
+              </span>
+              <ResetButton langName={langNames[lang]} onReset={reset} />
+            </div>
+            <div className="min-h-0 flex-1">
+              <CodeEditor
+                lang={lang}
+                value={code}
+                onChange={change}
+                label={`Editor de ${langNames[lang]} para ${problem.meta.title}`}
+              />
+            </div>
+            <TestPanel problem={problem} />
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// No celular: o código aparece para leitura, sem editor.
+function MobileBench({ code }: { code: string }) {
+  return (
+    <section aria-labelledby="bench-title" className="px-5 py-6 sm:px-6 lg:hidden">
+      <h2 id="bench-title" className="font-label text-[0.9375rem] font-semibold uppercase tracking-[0.06em] text-ink">
+        Seu código
+      </h2>
+      <p className="mt-2 flex gap-2 text-sm text-tone-6">
+        <Monitor aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />O editor fica no computador. Aqui
+        você lê e pensa; para resolver, abra este problema numa tela maior.
+      </p>
+      <pre className="mt-4 whitespace-pre-wrap break-words border border-rule bg-tone-1 p-3.5 font-mono text-[0.8125rem] leading-relaxed text-ink">
+        <code>{code}</code>
+      </pre>
+    </section>
+  );
+}
+
+// Apagar o código usa o mesmo gesto das tampas: segurar para confirmar.
+function ResetButton({ langName, onReset }: { langName: string; onReset: () => void }) {
+  const { holding, handlers } = useHold({ duration: 700, onComplete: onReset });
+  return (
+    <button
+      type="button"
+      {...handlers}
+      title={`Segure para voltar ao código inicial. O que você escreveu em ${langName} será apagado.`}
+      aria-label={`Segure para voltar ao código inicial de ${langName}. O que você escreveu será apagado.`}
+      className="relative ml-auto flex touch-none select-none items-center gap-1.5 overflow-hidden border-l border-rule px-4 text-sm text-tone-6 hover:bg-tone-1 hover:text-ink"
+      style={{ ['--hold' as string]: '700ms' }}
+    >
+      <RotateCcw aria-hidden className="size-3.5" strokeWidth={1.75} />
+      Segure para restaurar
+      <span
+        aria-hidden
+        className={`absolute inset-0 flex items-center justify-center gap-1.5 bg-ink text-paper ${
+          holding ? 'animate-[guard-arm_var(--hold)_linear_forwards]' : 'hidden'
+        }`}
+      >
+        <RotateCcw className="size-3.5" strokeWidth={1.75} />
+        Segure para restaurar
+      </span>
+    </button>
+  );
+}

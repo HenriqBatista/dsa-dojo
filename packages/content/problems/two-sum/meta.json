@@ -1,0 +1,13 @@
+{
+  "slug": "two-sum",
+  "title": "Two Sum",
+  "pattern": "arrays-hashing",
+  "difficulty": "easy",
+  "functionName": { "ts": "twoSum", "py": "two_sum" },
+  "signature": {
+    "ts": "twoSum(nums: number[], target: number): number[]",
+    "py": "two_sum(nums: list[int], target: int) -> list[int]"
+  },
+  "compare": "exact",
+  "order": 1
+}
