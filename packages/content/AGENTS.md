@@ -45,7 +45,8 @@ em `src/schema.ts`. Para criar um padrão novo, acrescente-o lá.
    camelCase e `functionName.py` em snake_case).
 5. **Soluções**: a versão otimizada, comentada em português, explicando **por que** cada parte
    existe. Precisam passar em todos os casos.
-6. Rode `pnpm validate-content` antes de abrir o PR.
+6. Rode `pnpm validate-content` antes de abrir o PR. Ele executa as duas soluções contra todos os
+   casos; para o Python, usa `python` (Windows) ou `python3`, ou o que estiver na variável `PYTHON`.
 
 ## Comparação de resultados
 

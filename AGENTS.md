@@ -116,4 +116,6 @@ a sua mudança, avise em vez de "consertar" por conta própria.
 - Commits em português, no imperativo e curtos (`Adiciona runner de Python com Pyodide`), **sem a
   linha `Co-Authored-By`**.
 - Branches `feat/assunto`, `fix/assunto` ou `chore/assunto`. Nada vai direto na `main`: sempre por PR.
+- O trabalho é acompanhado por issues no GitHub. O PR cita a issue que resolve com `Closes #N` na
+  descrição, para fechá-la no merge.
 - Nunca commite `.env`. Variável nova vai para o `.env.example` com um comentário.

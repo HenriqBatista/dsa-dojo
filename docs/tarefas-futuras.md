@@ -20,14 +20,13 @@ revisão em 07/12/2026.
 
 ## Antes da F1: design
 
-- 🟡 **PRODUCT.md e DESIGN.md** em `apps/web`, gerados com a skill impeccable. O `PRODUCT.md` está
-  pronto (`/impeccable init`). Falta o `DESIGN.md`, que nasce com a primeira tela. Opcional: explorar
-  a tela de problema no Claude Design antes.
+- ✅ **PRODUCT.md e DESIGN.md** em `apps/web`, gerados com a skill impeccable, com o contrato de design
+  em `apps/web/.impeccable/`.
 
 ## Fase 1: Vertical slice (Two Sum de ponta a ponta)
 
 - ✅ **Conteúdo do Two Sum**: enunciado, raciocínio guiado, testes, starters e soluções em TS e Python.
-- ⬜ **`validate-content` executa as soluções** de referência contra os testes.
+- ✅ **`validate-content` executa as soluções** de referência (TS e Python) contra todos os casos.
 - ⬜ **Runner de TS/JS** em Web Worker (sucrase), com console capturado, erro com linha, diff e timeout.
 - ⬜ **Runner de Python** com Pyodide (lazy, em cache).
 - 🟡 **Tela de problema** (`/problems/[slug]`): cartão de procedimento com o enunciado como item 0, os
