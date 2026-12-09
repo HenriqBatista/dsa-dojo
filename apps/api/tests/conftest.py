@@ -11,9 +11,14 @@ from sqlalchemy import URL, Engine, make_url, text
 from sqlmodel import Session, SQLModel, create_engine
 
 import app.db.models  # noqa: F401  (registra as tabelas no SQLModel.metadata)
-from app.config import get_settings
+from app.config import Settings, get_settings
+from app.db.models import User
 from app.db.session import get_session
 from app.main import app
+from app.modules.auth.github import GitHubUser, get_github_oauth
+from app.modules.auth.service import SESSION_COOKIE
+from app.modules.auth.tokens import create_token
+from tests.fakes import FakeGitHubOAuth
 
 API_DIR = Path(__file__).resolve().parent.parent
 
@@ -66,9 +71,45 @@ def session(test_engine: Engine) -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(session: Session) -> Iterator[TestClient]:
-    """Client HTTP cujas rotas usam a sessão do banco de teste."""
+def settings() -> Settings:
+    """Settings dos testes: allowlist conhecida e chave fixa."""
+    return Settings(
+        allowed_github_logins="henrique, Outra-Pessoa",
+        secret_key="chave-de-teste-com-pelo-menos-32-bytes",
+        web_url="http://web.test",
+    )
+
+
+@pytest.fixture
+def github() -> FakeGitHubOAuth:
+    """GitHub falso: nenhum teste fala com o GitHub de verdade."""
+    return FakeGitHubOAuth(GitHubUser(id=101, login="henrique", name="Henrique", avatar_url=None))
+
+
+@pytest.fixture
+def client(session: Session, settings: Settings, github: FakeGitHubOAuth) -> Iterator[TestClient]:
+    """Client HTTP cujas rotas usam o banco de teste, os settings de teste e o GitHub falso."""
     app.dependency_overrides[get_session] = lambda: session
-    with TestClient(app) as test_client:
+    app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[get_github_oauth] = lambda: github
+    with TestClient(app, follow_redirects=False) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def user(session: Session) -> User:
+    """Usuário já cadastrado no banco."""
+    user = User(github_id=101, github_login="henrique", name="Henrique")
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
+
+
+@pytest.fixture
+def auth_client(client: TestClient, user: User, settings: Settings) -> TestClient:
+    """Client já logado como `user` (cookie de sessão válido)."""
+    assert user.id is not None
+    client.cookies.set(SESSION_COOKIE, create_token(user.id, settings.secret_key, days=1))
+    return client

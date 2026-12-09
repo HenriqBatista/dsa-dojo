@@ -83,6 +83,8 @@ tests/                  pytest; conftest.py com client, banco de teste e FakePro
 - Testes que tocam o banco usam um banco separado (`DATABASE_URL_TEST`) e limpam os dados entre os testes.
   Use as fixtures `session` e `client` do `tests/conftest.py`: elas criam o banco `*_test` se faltar,
   aplicam as migrations e fazem `TRUNCATE` depois de cada teste.
+- O GitHub nunca é chamado: o `client` usa o `FakeGitHubOAuth` (`tests/fakes.py`) e settings de teste
+  (fixture `settings`). Para uma rota que exige login, use a fixture `auth_client`, já logada como `user`.
 - Nenhum teste chama a rede: o LLM é sempre o `FakeProvider`, e o OAuth do GitHub é mockado.
 
 ## Qualidade

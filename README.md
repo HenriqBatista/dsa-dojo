@@ -41,13 +41,19 @@ para leitura. Para resolver, o editor fica no computador.
 
 ![Página inicial com a lista de problemas](docs/images/inicio.png)
 
+O login é opcional: sem entrar, tudo funciona e o progresso fica no navegador. Entrar com o GitHub guarda
+o progresso, a revisão e o tutor na conta.
+
+![Tela de login: o cartão de procedimento "Entrada", com três passos (entrar com GitHub, autorizar o DSA Dojo e voltar aos problemas), o comando "Entrar com GitHub" e "Continuar sem entrar"](docs/images/login.png)
+
 ## Estado atual
 
 - ✅ Tela de problema com o cartão de procedimento, as tampas, o trilho de passos e a bancada.
 - ✅ Two Sum completo: enunciado original, raciocínio em 7 passos, 10 casos de teste e soluções comentadas em TS e Python.
 - ✅ Progresso local (passos abertos, solução aberta e código) no navegador.
 - 🟡 **Rodar e Submeter** chegam com o runner (Web Worker + Pyodide), ainda na Fase 1.
-- ⬜ **Login com GitHub**, progresso na API e fila de revisão (Fase 2).
+- ✅ **Login com GitHub** (allowlist e cookie JWT), com o banco Postgres da API.
+- ⬜ Progresso na API e fila de revisão (Fase 2).
 - ⬜ **Tutor de IA socrático** (Fase 3).
 
 O roadmap completo está em [`docs/tarefas-futuras.md`](docs/tarefas-futuras.md).
@@ -70,8 +76,16 @@ Requisitos: Node 20+, pnpm, Python 3.12, [uv](https://docs.astral.sh/uv/), Docke
 pnpm install
 docker compose up -d          # Postgres
 pnpm dev                      # web em http://localhost:3000 (o Two Sum fica em /problems/two-sum)
-cd apps/api && uv sync && uv run fastapi dev app/main.py   # API em http://localhost:8000
+cd apps/api && uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py   # API em http://localhost:8000
 ```
+
+Para o login funcionar localmente:
+
+1. Crie um OAuth App no GitHub (Settings › Developer settings › OAuth Apps), com homepage
+   `http://localhost:3000` e callback `http://localhost:3000/api/auth/callback`. O callback passa pelo
+   rewrite `/api/*` do web, para o cookie ficar no mesmo domínio.
+2. Copie `apps/api/.env.example` para `apps/api/.env` e preencha `GITHUB_CLIENT_ID`,
+   `GITHUB_CLIENT_SECRET` e `ALLOWED_GITHUB_LOGINS` (o seu login do GitHub).
 
 ## Qualidade
 
