@@ -1,7 +1,7 @@
 'use client';
 
 import { Monitor, RotateCcw } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { CodeEditor } from '@/features/editor/CodeEditor';
 import { NextGuardDock } from './NextGuardDock';
 import { ProcedureCard } from './ProcedureCard';
@@ -23,13 +23,35 @@ type ProblemScreenProps = {
 
 export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps) {
   const { slug } = problem.meta;
-  const { progress, openStep, openSolution } = useProblemProgress(slug);
+  const { progress, openStep, openSolution, recordSubmission } = useProblemProgress(slug);
   const [lang, setLang] = useState<Lang>('ts');
-  const { code, change, reset, read } = useLocalCode(slug, lang, problem.starters[lang]);
+  const { code, change, reset, read, load } = useLocalCode(slug, lang, problem.starters[lang]);
   // O editor só existe no desktop; no celular a tela é para ler e pensar.
   const isDesktop = useMediaQuery('(min-width: 64rem)');
   const openedCount = Object.keys(progress?.openedSteps ?? {}).length;
-  const runner = useRunner(problem, lang, read);
+  const runner = useRunner(problem, lang, read, {
+    onSubmitted: (result, submittedCode, submittedLang) => {
+      if (result.status === 'error') return;
+      recordSubmission({
+        lang: submittedLang,
+        status: result.status,
+        passed: result.cases.filter((c) => c.status === 'pass').length,
+        total: result.cases.length,
+        code: submittedCode,
+        durationMs: result.durationMs,
+      });
+    },
+  });
+  const submissions = progress?.submissions ?? [];
+
+  // Carregar uma tentativa do Histórico: troca para a linguagem dela e põe o código no editor.
+  const loadSubmission = useCallback(
+    (target: Lang, value: string) => {
+      load(target, value);
+      setLang(target);
+    },
+    [load],
+  );
   const { runVisible, submit } = runner;
 
   // Os mesmos atalhos do editor, fora dele (o Monaco trata os dele e não deixa o evento subir).
@@ -54,6 +76,8 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
         openedSteps={openedCount}
         totalSteps={steps.length}
         solutionOpened={(progress?.solutionOpenedAt ?? null) !== null}
+        attempts={submissions.length}
+        solved={(progress?.solvedAt ?? null) !== null}
         phase={runner.phase}
         running={runner.running}
         onRun={runVisible}
@@ -121,7 +145,15 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
                 onSubmit={submit}
               />
             </div>
-            <TestPanel problem={problem} report={runner.report} running={runner.running} phase={runner.phase} />
+            <TestPanel
+              problem={problem}
+              report={runner.report}
+              running={runner.running}
+              phase={runner.phase}
+              submissions={submissions}
+              totalSteps={steps.length}
+              onLoadSubmission={loadSubmission}
+            />
           </section>
         )}
       </div>

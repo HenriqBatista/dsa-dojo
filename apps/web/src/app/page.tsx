@@ -1,6 +1,7 @@
 import { difficultyNames, patternNames } from '@dsa-dojo/content';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { ProblemStatus } from '@/features/problem/ProblemStatus';
 import { listProblemSlugs, loadProblem } from '@/lib/content';
 
 // Página inicial provisória: a lista de problemas, até as trilhas existirem.
@@ -34,6 +35,7 @@ export default async function Home() {
                   <span aria-hidden className="leader h-2 min-w-6 flex-1 self-center" />
                 </span>
                 <span className="flex items-center gap-3 pr-1 text-sm text-tone-6">
+                  <ProblemStatus slug={problem.meta.slug} />
                   {patternNames[problem.meta.pattern]} · {difficultyNames[problem.meta.difficulty]}
                   <ChevronRight aria-hidden className="size-4 text-tone-4 group-hover:text-ink" strokeWidth={2} />
                 </span>
