@@ -1,3 +1,4 @@
+import { collectCases } from '../result';
 import type { CaseResult, LogLine, RunError, RunRequest, RunResult } from '../types';
 import type { FromWorker, ToWorker } from './protocol';
 
@@ -40,14 +41,7 @@ export function runTs(request: RunRequest, options: RunTsOptions = {}): Promise<
       finished = true;
       clearTimeout(timer);
       worker?.terminate();
-      const cases = request.cases.map((c, index): CaseResult => {
-        const result = done[index];
-        if (result) return result;
-        const base = { index, hidden: c.hidden ?? false, expected: c.expected, logs: [] };
-        return index === done.length && status === 'timeout'
-          ? { ...base, status: 'timeout', error: { message: `Tempo esgotado (${timeoutMs} ms)` } }
-          : { ...base, status: 'skipped' };
-      });
+      const cases = collectCases(request.cases, done, status, timeoutMs);
       resolve({
         status,
         cases,
