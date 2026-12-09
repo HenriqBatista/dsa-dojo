@@ -230,7 +230,7 @@ Travar é uma situação anormal, e para situação anormal existe procedimento.
 
 A densidade é de manual técnico: grade feita só de fios de 1px, raio zero, neutros presos a uma escala fixa de nove tons com um leve tom verde-acinzentado (matiz 145). A cor forte existe em poucos lugares e cada um tem significado fixo: amarelo e tinta listrados são tampas de segurança, vermelho listrado é a tampa pesada das Soluções, verde e âmbar são lentes de anunciador. O atrito é intencional: o que custa ajuda (abrir um passo, ver a solução) ou apaga trabalho (restaurar o código) só acontece segurando o controle.
 
-O tema claro é o principal. O escuro é a "iluminação noturna de cabine": segue `prefers-color-scheme`, a escala de tons se inverte e as tampas continuam amarelas.
+O tema claro é o principal. O escuro é a "iluminação noturna de cabine": a escala de tons se inverte e as tampas continuam amarelas. Até o usuário escolher, o tema segue `prefers-color-scheme`; o botão sol/lua na ponta direita da faixa do topo alterna claro e escuro, e a escolha fica salva no navegador. O tema efetivo vive em `data-theme` no `<html>`, e a variante `dark:` do Tailwind segue esse atributo.
 
 **Key Characteristics:**
 

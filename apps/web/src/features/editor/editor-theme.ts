@@ -23,7 +23,7 @@ type ThemeData = {
 };
 
 export function buildEditorTheme(): ThemeData {
-  const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const dark = document.documentElement.dataset.theme === 'dark';
   const hex = (token: string) => tokenToHex(token).slice(1);
   const color = (token: string) => tokenToHex(token);
 

@@ -47,17 +47,16 @@ export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit }: Co
   const handlers = useRef({ onRun, onSubmit });
   handlers.current = { onRun, onSubmit };
 
-  // Acompanha a troca de tema claro/escuro do sistema.
+  // Acompanha a troca de tema claro/escuro (botão ou sistema), que muda o data-theme do <html>.
   useEffect(() => {
-    const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
+    const observer = new MutationObserver(() => {
       const monaco = monacoRef.current;
       if (!monaco) return;
       monaco.editor.defineTheme(EDITOR_THEME, buildEditorTheme());
       monaco.editor.setTheme(EDITOR_THEME);
-    };
-    query.addEventListener('change', apply);
-    return () => query.removeEventListener('change', apply);
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
   }, []);
 
   return (

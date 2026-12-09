@@ -3,6 +3,7 @@
 import { Check, ChevronRight, LoaderCircle, Play, Send } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import type { RunKind } from './run-report';
 import { formatClock, useElapsed } from './use-problem-progress';
 import type { RunnerPhase } from './use-runner';
@@ -132,6 +133,7 @@ export function TopStrip({
             className="bg-ink text-paper hover:bg-tone-7"
           />
         </div>
+        <ThemeToggle />
       </div>
     </header>
   );
