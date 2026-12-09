@@ -5,8 +5,11 @@ description = "API do DSA Dojo: auth, progresso e tutor de IA"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi[standard]>=0.165.2",
+    "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
+    "sqlmodel>=0.0.50",
 ]
 
 [dependency-groups]

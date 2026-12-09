@@ -10,10 +10,28 @@ defaults:
 jobs:
   api:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: dsa_dojo
+          POSTGRES_PASSWORD: dsa_dojo
+          POSTGRES_DB: dsa_dojo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U dsa_dojo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5432/dsa_dojo
+      DATABASE_URL_TEST: postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5432/dsa_dojo_test
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - run: uv run alembic upgrade head
+      - run: uv run alembic check
       - run: uv run pytest

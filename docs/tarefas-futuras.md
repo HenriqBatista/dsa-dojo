@@ -44,7 +44,7 @@ revisão em 09/12/2026.
 
 ## Fase 2: API, login e progresso
 
-- ⬜ **Postgres** com SQLModel e Alembic (`users`, `problem_progress`, `submissions`, `tutor_messages`).
+- ✅ **Postgres** com SQLModel e Alembic (`users`, `problem_progress`, `submissions`, `tutor_messages`).
 - ⬜ **Login com GitHub** (Authlib), allowlist e cookie JWT; rewrite `/api/*` no Next.
 - ⬜ **Progresso e submissões** na API (status, passos e dicas usados, tempo).
 - ⬜ **Fila de revisão** (3 dias com ajuda, 7 sem) e a tela `/review`.
