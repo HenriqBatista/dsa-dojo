@@ -1,7 +1,7 @@
 'use client';
 
 import { Monitor, RotateCcw } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { CodeEditor } from '@/features/editor/CodeEditor';
 import { NextGuardDock } from './NextGuardDock';
 import { ProcedureCard } from './ProcedureCard';
@@ -13,6 +13,7 @@ import { useHold } from './use-hold';
 import { useLocalCode } from './use-local-code';
 import { useMediaQuery } from './use-media-query';
 import { useProblemProgress } from './use-problem-progress';
+import { useRunner } from './use-runner';
 
 type ProblemScreenProps = {
   problem: ProblemView;
@@ -24,10 +25,25 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
   const { slug } = problem.meta;
   const { progress, openStep, openSolution } = useProblemProgress(slug);
   const [lang, setLang] = useState<Lang>('ts');
-  const { code, change, reset } = useLocalCode(slug, lang, problem.starters[lang]);
+  const { code, change, reset, read } = useLocalCode(slug, lang, problem.starters[lang]);
   // O editor só existe no desktop; no celular a tela é para ler e pensar.
   const isDesktop = useMediaQuery('(min-width: 64rem)');
   const openedCount = Object.keys(progress?.openedSteps ?? {}).length;
+  const runner = useRunner(problem, lang, read);
+  const { runVisible, submit } = runner;
+
+  // Os mesmos atalhos do editor, fora dele (o Monaco trata os dele e não deixa o evento subir).
+  useEffect(() => {
+    if (!isDesktop) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.defaultPrevented) return;
+      event.preventDefault();
+      if (event.shiftKey) submit();
+      else runVisible();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isDesktop, runVisible, submit]);
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-clip">
@@ -38,6 +54,10 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
         openedSteps={openedCount}
         totalSteps={steps.length}
         solutionOpened={(progress?.solutionOpenedAt ?? null) !== null}
+        phase={runner.phase}
+        running={runner.running}
+        onRun={runVisible}
+        onSubmit={submit}
       />
 
       <div className="flex-1 lg:grid lg:min-h-0 lg:grid-cols-[minmax(27rem,33rem)_1fr] lg:grid-rows-[minmax(0,1fr)]">
@@ -97,9 +117,11 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
                 value={code}
                 onChange={change}
                 label={`Editor de ${langNames[lang]} para ${problem.meta.title}`}
+                onRun={runVisible}
+                onSubmit={submit}
               />
             </div>
-            <TestPanel problem={problem} />
+            <TestPanel problem={problem} report={runner.report} running={runner.running} phase={runner.phase} />
           </section>
         )}
       </div>

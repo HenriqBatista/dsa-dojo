@@ -35,10 +35,17 @@ type CodeEditorProps = {
   value: string;
   onChange: (value: string) => void;
   label: string;
+  /** Ctrl/Cmd+Enter: rodar os casos visíveis. */
+  onRun?: () => void;
+  /** Ctrl/Cmd+Shift+Enter: submeter. */
+  onSubmit?: () => void;
 };
 
-export function CodeEditor({ lang, value, onChange, label }: CodeEditorProps) {
+export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit }: CodeEditorProps) {
   const monacoRef = useRef<Monaco | null>(null);
+  // O editor não remonta: os atalhos chamam sempre a versão mais recente dos handlers.
+  const handlers = useRef({ onRun, onSubmit });
+  handlers.current = { onRun, onSubmit };
 
   // Acompanha a troca de tema claro/escuro do sistema.
   useEffect(() => {
@@ -63,6 +70,13 @@ export function CodeEditor({ lang, value, onChange, label }: CodeEditorProps) {
       beforeMount={(monaco) => {
         monacoRef.current = monaco;
         monaco.editor.defineTheme(EDITOR_THEME, buildEditorTheme());
+      }}
+      onMount={(editor, monaco) => {
+        // Substituem o Ctrl+Enter padrão do Monaco (inserir linha abaixo).
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => handlers.current.onRun?.());
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter, () =>
+          handlers.current.onSubmit?.(),
+        );
       }}
       options={{
         ariaLabel: label,

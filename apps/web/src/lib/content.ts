@@ -67,3 +67,10 @@ export async function loadSolutions(slug: string): Promise<Record<Lang, string> 
   const [ts, py] = await Promise.all([read(slug, 'solution.ts'), read(slug, 'solution.py')]);
   return { ts, py };
 }
+
+// Todos os casos, ocultos inclusive: só saem do servidor quando o usuário clica em Submeter.
+export async function loadAllTests(slug: string): Promise<TestCase[] | null> {
+  'use cache';
+  if (!listProblemSlugs().includes(slug)) return null;
+  return testsSchema.parse(JSON.parse(await read(slug, 'tests.json')));
+}
