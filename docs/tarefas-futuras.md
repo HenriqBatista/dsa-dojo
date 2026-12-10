@@ -1,7 +1,7 @@
 # Tarefas futuras
 
 Lista de funcionalidades do DSA Dojo, na ordem das fases. Cada fase vira um PR (ou poucos). Última
-revisão em 09/12/2026.
+revisão em 10/12/2026.
 
 **Legenda**
 
@@ -67,7 +67,9 @@ revisão em 09/12/2026.
 ## Fase 5: Polimento e deploy
 
 - ⬜ **UI/UX** com a skill impeccable (critique, polish, audit), acessibilidade e modo foco.
-- ⬜ **Deploy** na Vercel (web), no Render (API) e no Neon (banco), com smoke test.
+- 🟡 **Deploy** na Vercel (web), no Render (API) e no Neon (banco), com smoke test. A API já tem
+  `Dockerfile` (aplica as migrations ao subir) e `render.yaml`. Falta criar os serviços nos painéis,
+  o rewrite `/api/*` no web e o smoke test pós-deploy.
 
 ## Depois
 
