@@ -1,0 +1,23 @@
+# Blueprint do Render: a API do DSA Dojo (ADR 0006). O web fica na Vercel e o banco no Neon.
+services:
+  - type: web
+    name: dsa-dojo-api
+    runtime: docker
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /health
+    # Só rebuilda quando a API muda.
+    buildFilter:
+      paths:
+        - apps/api/**
+    envVars:
+      - key: ENV
+        value: prod
+      # Connection string do Neon (pooled), com o prefixo postgresql+psycopg:// e ?sslmode=require.
+      # Preenchida no painel do Render, nunca no repositório.
+      - key: DATABASE_URL
+        sync: false
