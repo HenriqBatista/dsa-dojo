@@ -15,6 +15,7 @@
     "@dsa-dojo/content": "workspace:*",
     "@dsa-dojo/runner": "workspace:*",
     "@monaco-editor/react": "^4.7.0",
+    "@tanstack/react-query": "^5.108.7",
     "lucide-react": "^1.88.0",
     "monaco-editor": "^0.58.0",
     "next": "16.5.0",

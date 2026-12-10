@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Barlow, Barlow_Condensed, JetBrains_Mono } from 'next/font/google';
 import { themeScript } from '@/features/theme/theme';
 import './globals.css';
+import { Providers } from './providers';
 
 const barlow = Barlow({
   variable: '--font-barlow',
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: script fixo do próprio app, sem dado do usuário. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

@@ -2,6 +2,7 @@ import { difficultyNames, patternNames } from '@dsa-dojo/content';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { SessionCell } from '@/features/auth/SessionCell';
 import { ProblemStatus } from '@/features/problem/ProblemStatus';
 import { listProblemSlugs, loadProblem } from '@/lib/content';
 
@@ -18,6 +19,7 @@ export default async function Home() {
           DSA Dojo
         </span>
         <div className="ml-auto flex">
+          <SessionCell />
           <ThemeToggle />
         </div>
       </header>
