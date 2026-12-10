@@ -6,6 +6,8 @@ Plataforma pessoal para estudar **estruturas de dados e algoritmos** aprendendo 
 trilhas por padrão de resolução, problemas com raciocínio guiado passo a passo, editor com execução de TS e Python
 no navegador e um tutor de IA socrático.
 
+No ar em **[dsa-dojo-project.vercel.app](https://dsa-dojo-project.vercel.app)** (o login é restrito a uma allowlist).
+
 ![Tela de problema do Two Sum: o cartão de procedimento à esquerda, com o enunciado aberto e a tampa do próximo passo presa no pé da coluna; o editor e os casos de teste à direita](docs/images/tela-problema.png)
 
 ## Como funciona
@@ -53,6 +55,7 @@ o progresso, a revisão e o tutor na conta.
 - ✅ Progresso local (passos abertos, solução aberta e código) no navegador.
 - 🟡 **Rodar e Submeter** chegam com o runner (Web Worker + Pyodide), ainda na Fase 1.
 - ✅ **Login com GitHub** (allowlist e cookie JWT), com o banco Postgres da API.
+- ✅ **Deploy**: web na Vercel, API no Render e banco no Neon, com smoke test diário.
 - ⬜ Progresso na API e fila de revisão (Fase 2).
 - ⬜ **Tutor de IA socrático** (Fase 3).
 

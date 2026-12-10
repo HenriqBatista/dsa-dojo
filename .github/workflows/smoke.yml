@@ -1,0 +1,47 @@
+# Smoke test de produção (ADR 0006): confere se o web (Vercel), a API (Render) e a ligação entre
+# os dois pelo rewrite /api/* estão de pé. Não roda nos PRs: testa o que está no ar.
+name: smoke
+on:
+  # O Render registra cada deploy da API como um deployment do GitHub.
+  deployment_status:
+  # Uma vez por dia (09:00 em Brasília), para pegar o que quebrou fora de um deploy.
+  schedule:
+    - cron: "0 12 * * *"
+  workflow_dispatch:
+env:
+  WEB_URL: https://dsa-dojo-project.vercel.app
+  API_URL: https://dsa-dojo-api.onrender.com
+jobs:
+  smoke:
+    # No deployment_status, só quando o deploy terminou bem.
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Confere as URLs de produção
+        run: |
+          # O free tier do Render dorme: a primeira chamada pode levar perto de um minuto.
+          # Por isso as tentativas com espera e o tempo máximo alto.
+          fetch() {
+            curl --fail --silent --show-error --location \
+              --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 "$1"
+          }
+
+          # $1: URL, $2: texto que a resposta precisa conter.
+          # A resposta vai para uma variável antes do grep: com pipefail, o grep --quiet fecharia
+          # o pipe cedo e o curl falharia mesmo com o texto presente.
+          check() {
+            body=$(fetch "$1") || { echo "::error::$1 falhou"; exit 1; }
+            if grep --quiet --fixed-strings "$2" <<< "$body"; then
+              echo "ok    $1"
+            else
+              echo "::error::$1 não respondeu com \"$2\""
+              exit 1
+            fi
+          }
+
+          check "$API_URL/health" '"status":"ok"'
+          # Mesma rota, agora pelo rewrite do Next: prova que o web chega na API.
+          check "$WEB_URL/api/health" '"status":"ok"'
+          check "$WEB_URL/" '<title>DSA Dojo</title>'
+          check "$WEB_URL/problems/two-sum" 'Two Sum'

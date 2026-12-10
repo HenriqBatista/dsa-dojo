@@ -67,9 +67,9 @@ revisão em 10/12/2026.
 ## Fase 5: Polimento e deploy
 
 - ⬜ **UI/UX** com a skill impeccable (critique, polish, audit), acessibilidade e modo foco.
-- 🟡 **Deploy** na Vercel (web), no Render (API) e no Neon (banco), com smoke test. A API já tem
-  `Dockerfile` (aplica as migrations ao subir) e `render.yaml`. Falta criar os serviços nos painéis,
-  o rewrite `/api/*` no web e o smoke test pós-deploy.
+- ✅ **Deploy** na Vercel (web), no Render (API, `Dockerfile` que aplica as migrations ao subir e
+  `render.yaml`) e no Neon (banco). O workflow `smoke` confere a produção a cada deploy da API e uma
+  vez por dia.
 
 ## Depois
 
