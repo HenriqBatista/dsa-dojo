@@ -3,7 +3,7 @@
 import type { Monaco } from '@monaco-editor/react';
 import { LoaderCircle } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/features/problem/types';
 import { buildEditorTheme, EDITOR_THEME } from './editor-theme';
 
@@ -47,6 +47,14 @@ export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit }: Co
   const handlers = useRef({ onRun, onSubmit });
   handlers.current = { onRun, onSubmit };
 
+  // Com o cacheComponents, o Next esconde a rota num <Activity> em vez de desmontá-la: as limpezas
+  // dos effects rodam (o @monaco-editor/react destrói o editor), mas o estado do componente fica.
+  // Sem isso, ao voltar para a rota, ele reaproveitaria o editor destruído e a página quebraria.
+  // Uma key nova a cada vez que a rota é escondida faz o React montar um editor novo quando ela
+  // reaparece. O código não se perde: o value vem do localStorage (use-local-code).
+  const [editorKey, setEditorKey] = useState(0);
+  useEffect(() => () => setEditorKey((key) => key + 1), []);
+
   // Acompanha a troca de tema claro/escuro (botão ou sistema), que muda o data-theme do <html>.
   useEffect(() => {
     const observer = new MutationObserver(() => {
@@ -61,6 +69,7 @@ export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit }: Co
 
   return (
     <MonacoEditor
+      key={editorKey}
       language={monacoLanguage[lang]}
       value={value}
       onChange={(next) => onChange(next ?? '')}
