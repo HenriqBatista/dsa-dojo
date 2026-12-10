@@ -1,4 +1,5 @@
 # Blueprint do Render: a API do DSA Dojo (ADR 0006). O web fica na Vercel e o banco no Neon.
+# As variáveis com sync: false são preenchidas no painel do Render, nunca no repositório.
 services:
   - type: web
     name: dsa-dojo-api
@@ -18,6 +19,19 @@ services:
       - key: ENV
         value: prod
       # Connection string do Neon (pooled), com o prefixo postgresql+psycopg:// e ?sslmode=require.
-      # Preenchida no painel do Render, nunca no repositório.
       - key: DATABASE_URL
+        sync: false
+      # Assina o JWT da sessão e o cookie do OAuth. O Render gera um valor aleatório de 256 bits.
+      - key: SECRET_KEY
+        generateValue: true
+      # Endereço do web na Vercel (https://...), sem barra no fim.
+      - key: WEB_URL
+        sync: false
+      # OAuth App de produção, com callback https://<web>/api/auth/callback.
+      - key: GITHUB_CLIENT_ID
+        sync: false
+      - key: GITHUB_CLIENT_SECRET
+        sync: false
+      # Logins do GitHub que podem entrar, separados por vírgula.
+      - key: ALLOWED_GITHUB_LOGINS
         sync: false
