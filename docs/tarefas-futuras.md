@@ -58,7 +58,8 @@ revisão em 21/12/2026.
 
 ## Fase 3: Tutor de IA (implementado pelo Henrique)
 
-- ⬜ **Esqueleto e testes** de `app/llm` e `app/tutor`, escritos pelo agente.
+- ✅ **Esqueleto e testes** de `app/llm` e `app/tutor`, escritos pelo agente (testes em `xfail`
+  até a implementação; guia em `docs/guias/llm-e-tutor.md`).
 - ⬜ **`LLMProvider`, adapter da Anthropic e `FakeProvider`**, implementados pelo Henrique.
 - ⬜ **Contexto e prompts do tutor socrático**, com prompt caching.
 - ⬜ **`POST /tutor/chat` (SSE) e `POST /tutor/review`**, com limite de uso.

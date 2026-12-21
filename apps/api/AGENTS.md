@@ -15,7 +15,8 @@ app/
   migrations/           Alembic                                          (F2)
   modules/<area>/       router.py, service.py, repository.py, schemas.py
                         (auth, progress, submissions, review, tutor)
-  llm/                  provider.py (Protocol), anthropic_provider.py, fake_provider.py   (F3)
+  llm/                  types.py, provider.py (Protocol), anthropic_provider.py,
+                        fake_provider.py, dependencies.py                               (F3)
   tutor/                prompts.py, context.py, service.py                              (F3)
 tests/                  pytest; conftest.py com client, banco de teste e FakeProvider
 ```
@@ -56,8 +57,12 @@ tests/                  pytest; conftest.py com client, banco de teste e FakePro
 
 ## Tutor de IA e o módulo de aprendizado (F3)
 
-- Interface mínima, sem tool use nem visão por enquanto:
-  `chat(messages, system, model) -> str` e `stream(messages, system, model) -> Iterator[str]`.
+- Interface mínima, sem tool use nem visão por enquanto (ADR 0010):
+  `chat(messages, system, model, max_tokens) -> Completion` e `stream(...) -> Iterator[StreamEvent]`
+  (`TextDelta`s e um `StreamEnd` com o `Usage`). O `system` é uma lista de `SystemBlock`, e
+  `cache=True` marca o breakpoint do prompt caching. Os tipos ficam em `app/llm/types.py`.
+- Os conceitos (tokens, streaming, prompt caching, ports & adapters) estão explicados em
+  [`docs/guias/llm-e-tutor.md`](../../docs/guias/llm-e-tutor.md).
 - Só existe o adapter da Anthropic, mais um `FakeProvider` para os testes.
 - Modelos: Haiku 5.5 (`claude-haiku-5-5`) para dicas, Sonnet 5.5 (`claude-sonnet-5-5`) para revisar soluções.
   Use prompt caching no bloco fixo (system + enunciado + raciocínio do problema).
