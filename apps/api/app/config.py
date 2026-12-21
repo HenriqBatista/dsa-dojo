@@ -12,9 +12,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     env: str = "dev"
-    database_url: str = "postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5432/dsa_dojo"
+    database_url: str = "postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5433/dsa_dojo"
     # Banco separado dos testes: o conftest cria se não existir e limpa entre os testes.
-    database_url_test: str = "postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5432/dsa_dojo_test"
+    database_url_test: str = "postgresql+psycopg://dsa_dojo:dsa_dojo@localhost:5433/dsa_dojo_test"
 
     # Login com GitHub (ADR 0005).
     github_client_id: str = ""
