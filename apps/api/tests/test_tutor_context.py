@@ -7,6 +7,7 @@ import pytest
 from app.db.models import Lang
 from app.llm.types import Message
 from app.tutor.context import (
+    NO_STEPS_OPENED,
     PROBLEM_TAG,
     QUESTION_TAG,
     TEST_RESULTS_TAG,
@@ -17,10 +18,6 @@ from app.tutor.context import (
     build_system,
 )
 from app.tutor.prompts import REVIEW_SYSTEM_PROMPT, SOCRATIC_SYSTEM_PROMPT
-
-pytestmark = pytest.mark.xfail(
-    raises=NotImplementedError, strict=True, reason="O contexto é implementado na #15"
-)
 
 CTX = TutorContext(
     problem_slug="two-sum",
@@ -100,3 +97,34 @@ def test_review_messages_are_a_single_user_turn_with_the_code() -> None:
     assert message.role == "user"
     assert CTX.code in message.content
     assert f"<{QUESTION_TAG}>" in message.content
+
+
+def test_system_without_opened_steps_says_so() -> None:
+    _, problem_block = build_system(replace(CTX, opened_steps=[]))
+
+    assert NO_STEPS_OPENED in problem_block.text
+
+
+def test_opening_a_step_changes_only_the_problem_block() -> None:
+    """O bloco 1 é o mesmo em todos os momentos: abrir um passo só invalida o cache do bloco 2."""
+    more_steps = replace(CTX, opened_steps=[*CTX.opened_steps, "Gargalo: o loop de dentro."])
+
+    prompt_before, problem_before = build_system(CTX)
+    prompt_after, problem_after = build_system(more_steps)
+
+    assert prompt_after == prompt_before
+    assert problem_after != problem_before
+
+
+def test_review_messages_without_tests_have_no_test_tag() -> None:
+    (message,) = build_review_messages(replace(CTX, test_summary=None))
+
+    assert TEST_RESULTS_TAG not in message.content
+
+
+@pytest.mark.parametrize("prompt", [SOCRATIC_SYSTEM_PROMPT, REVIEW_SYSTEM_PROMPT])
+def test_prompts_are_written_and_mention_the_user_tags(prompt: str) -> None:
+    """Guarda contra placeholder e contra renomear uma tag em `context.py` sem mudar o prompt."""
+    assert "TODO" not in prompt
+    for tag in (USER_CODE_TAG, TEST_RESULTS_TAG, QUESTION_TAG):
+        assert f"<{tag}>" in prompt
