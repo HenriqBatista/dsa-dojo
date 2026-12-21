@@ -36,7 +36,8 @@ class LLMProvider(Protocol):
         """Manda a conversa e espera a resposta completa.
 
         `messages` é o histórico inteiro (a API não guarda estado), `system` são os blocos do system
-        prompt, na ordem, e `max_tokens` é o teto da resposta. Levanta `LLMError` se o provedor falhar.
+        prompt, na ordem, e `max_tokens` é o teto da resposta. Levanta `LLMError` se o provedor
+        falhar.
         """
         ...
 
