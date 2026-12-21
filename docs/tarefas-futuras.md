@@ -60,10 +60,12 @@ revisão em 21/12/2026.
 
 - ✅ **Esqueleto e testes** de `app/llm` e `app/tutor`, escritos pelo agente (testes em `xfail`
   até a implementação; guia em `docs/guias/llm-e-tutor.md`).
-- ⬜ **`LLMProvider`, adapter da Anthropic e `FakeProvider`**, implementados pelo Henrique.
+- ✅ **`LLMProvider`, adapter da Anthropic e `FakeProvider`**, implementados pelo agente a pedido do
+  Henrique, com comentários didáticos ("O que era para fazer" / "O que foi feito").
 - ⬜ **Contexto e prompts do tutor socrático**, com prompt caching.
 - ⬜ **`POST /tutor/chat` (SSE) e `POST /tutor/review`**, com limite de uso.
-- ⬜ **Gaveta do tutor** no web (Ctrl+I), em streaming.
+- ⬜ **Gaveta do tutor** no web (Ctrl+I), em streaming. Sem a `ANTHROPIC_API_KEY`, a API responde
+  503 `TUTOR_NOT_CONFIGURED`: a gaveta mostra "tutor indisponível" em vez de um erro genérico.
 
 ## Fase 4: Conteúdo
 

@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import model_validator
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_SECRET_KEY = "dev-secret-troque-em-producao-0123456789"
@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     # Endereço do web: o callback do OAuth e os redirecionamentos passam por ele (rewrite /api/*).
     web_url: str = "http://localhost:3000"
     session_days: int = 7
+
+    # Tutor de IA (ADR 0004). A chave só existe na API; os testes usam o FakeProvider.
+    # `SecretStr` esconde o valor no `repr` (aparece `**********` em logs e tracebacks); o valor
+    # de verdade só sai com `.get_secret_value()`, no `get_llm_provider`. Sem a chave, o tutor
+    # responde 503 `TUTOR_NOT_CONFIGURED` e o resto da API funciona normalmente.
+    anthropic_api_key: SecretStr | None = None
 
     @property
     def is_prod(self) -> bool:
