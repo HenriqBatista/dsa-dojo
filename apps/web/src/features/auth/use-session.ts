@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, apiFetch } from '@/lib/api';
 import { parseUser, type SessionUser } from './parse-user';
 
-const meKey = ['auth', 'me'] as const;
+export const meKey = ['auth', 'me'] as const;
 
 /** Usuário logado, ou `null` sem sessão. Sem login, o app funciona igual (PRODUCT.md). */
 export function useMe() {

@@ -8,6 +8,7 @@ import {
   PROGRESS_KEY_PREFIX,
   type ProblemProgress,
   parseProgress,
+  type ReviewHelp,
   type Submission,
   type SubmissionInput,
 } from './progress-store';
@@ -101,10 +102,33 @@ function parseApiSubmission(value: unknown, startedAt: number): Submission {
   throw new Error('Submissão inválida na resposta da API.');
 }
 
+function parseSteps(value: Record<string, unknown>): Record<number, number> {
+  const steps: Record<number, number> = {};
+  for (const [step, at] of Object.entries(value)) {
+    if (!isNumber(at)) throw new Error('Passo inválido na resposta da API.');
+    steps[Number(step)] = at;
+  }
+  return steps;
+}
+
+/** A revisão vencida (`review`), ou `undefined` se não houver. */
+function parseApiReview(value: unknown): ReviewHelp | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (isRecord(value)) {
+    const { dueAt, openedSteps, solutionOpenedAtMs } = value;
+    const due = parseDate(dueAt);
+    if (due !== null && isRecord(openedSteps) && isMsOrNull(solutionOpenedAtMs)) {
+      return { dueAt: due, openedSteps: parseSteps(openedSteps), solutionOpenedAt: solutionOpenedAtMs };
+    }
+  }
+  throw new Error('Revisão inválida na resposta da API.');
+}
+
 /** Valida o JSON de progresso da API e converte para o formato local (tempos em ms desde o início). */
 export function parseApiProgress(data: unknown): ProblemProgress {
   if (isRecord(data)) {
     const { startedAt, openedSteps, solutionOpenedAtMs, solvedAtMs, submissions } = data;
+    const review = parseApiReview(data.review);
     const start = parseDate(startedAt);
     if (
       start !== null &&
@@ -113,17 +137,13 @@ export function parseApiProgress(data: unknown): ProblemProgress {
       isMsOrNull(solvedAtMs) &&
       Array.isArray(submissions)
     ) {
-      const steps: Record<number, number> = {};
-      for (const [step, at] of Object.entries(openedSteps)) {
-        if (!isNumber(at)) throw new Error('Passo inválido na resposta da API.');
-        steps[Number(step)] = at;
-      }
       return {
         startedAt: start,
-        openedSteps: steps,
+        openedSteps: parseSteps(openedSteps),
         solutionOpenedAt: solutionOpenedAtMs,
         submissions: submissions.map((s) => parseApiSubmission(s, start)),
         solvedAt: solvedAtMs,
+        ...(review ? { review } : {}),
       };
     }
   }

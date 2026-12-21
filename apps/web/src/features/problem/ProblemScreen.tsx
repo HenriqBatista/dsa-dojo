@@ -5,6 +5,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { CodeEditor } from '@/features/editor/CodeEditor';
 import { NextGuardDock } from './NextGuardDock';
 import { ProcedureCard } from './ProcedureCard';
+import { progressInView } from './progress-store';
 import { StepRail } from './StepRail';
 import { TestPanel } from './TestPanel';
 import { TopStrip } from './TopStrip';
@@ -23,7 +24,9 @@ type ProblemScreenProps = {
 
 export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps) {
   const { slug } = problem.meta;
-  const { progress, openStep, openSolution, recordSubmission } = useProblemProgress(slug);
+  const { progress: stored, openStep, openSolution, recordSubmission } = useProblemProgress(slug);
+  // Na revisão vencida, o que foi aberto antes do vencimento aparece fechado: reabrir conta como ajuda.
+  const progress = stored && progressInView(stored);
   const [lang, setLang] = useState<Lang>('ts');
   const { code, change, reset, read, load } = useLocalCode(slug, lang, problem.starters[lang]);
   // O editor só existe no desktop; no celular a tela é para ler e pensar.

@@ -27,6 +27,19 @@ const apiProgress = {
 };
 
 describe('parseApiProgress', () => {
+  it('lê a revisão vencida, com os passos reabertos', () => {
+    const progress = parseApiProgress({
+      ...apiProgress,
+      review: { dueAt: '2026-01-08T00:00:00Z', openedSteps: { '2': 604_900_000 }, solutionOpenedAtMs: null },
+    });
+    expect(progress.review).toEqual({
+      dueAt: Date.parse('2026-01-08T00:00:00Z'),
+      openedSteps: { 2: 604_900_000 },
+      solutionOpenedAt: null,
+    });
+    expect(parseApiProgress({ ...apiProgress, review: null }).review).toBeUndefined();
+  });
+
   it('converte para o formato local, com tempos relativos ao início', () => {
     const start = Date.parse('2026-01-01T00:00:00Z');
     expect(parseApiProgress(apiProgress)).toEqual({
@@ -52,6 +65,7 @@ describe('parseApiProgress', () => {
   });
 
   it('recusa o que não é progresso', () => {
+    expect(() => parseApiProgress({ ...apiProgress, review: { dueAt: 'ontem', openedSteps: {} } })).toThrow();
     expect(() => parseApiProgress(null)).toThrow();
     expect(() => parseApiProgress({ ...apiProgress, startedAt: 'ontem' })).toThrow();
     expect(() => parseApiProgress({ ...apiProgress, openedSteps: { '0': 'x' } })).toThrow();

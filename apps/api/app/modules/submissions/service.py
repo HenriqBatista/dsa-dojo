@@ -1,4 +1,5 @@
-"""Regras do Submeter: a ajuda usada vem do progresso e o primeiro envio todo verde resolve."""
+"""Regras do Submeter: a ajuda usada vem do progresso, o primeiro envio todo verde resolve e
+todo envio verde pode agendar a próxima revisão."""
 
 from sqlmodel import Session
 
@@ -6,6 +7,7 @@ from app.db.models import Submission, SubmissionStatus, utcnow
 from app.modules.progress import repository as progress_repository
 from app.modules.progress import service as progress_service
 from app.modules.progress.schemas import ProgressOut
+from app.modules.review import service as review_service
 from app.modules.submissions import repository
 from app.modules.submissions.schemas import SubmissionIn, SubmissionOut
 
@@ -36,8 +38,11 @@ def create(session: Session, user_id: int, data: SubmissionIn) -> ProgressOut:
             created_at=now,
         ),
     )
-    if progress.solved_at is None and is_solving(data):
-        progress.solved_at = now
+    if is_solving(data):
+        # Antes de gravar o `solved_at`: é ele que diz se é a primeira resolução ou uma revisão.
+        review_service.schedule_after_solve(progress, now)
+        if progress.solved_at is None:
+            progress.solved_at = now
         progress_repository.save(session, progress)
     session.commit()
     return progress_service.to_out(session, progress)

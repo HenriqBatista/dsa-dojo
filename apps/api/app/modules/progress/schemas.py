@@ -4,6 +4,7 @@ from typing import Annotated
 from pydantic import Field, StringConstraints
 
 from app.db.models import Lang, SubmissionStatus
+from app.modules.review.schemas import ReviewHelpOut
 from app.modules.submissions.schemas import Code, NonNegative, SubmissionOut
 from app.schemas import CamelModel, Milliseconds, ProblemSlug
 
@@ -27,6 +28,8 @@ class ProgressOut(CamelModel):
     hints_used: int
     submissions: list[SubmissionOut]
     """As últimas `MAX_SUBMISSIONS`, em ordem de envio."""
+    review: ReviewHelpOut | None
+    """A revisão vencida, se houver: aí os passos e a solução se abrem de novo."""
 
 
 class ProgressSummaryOut(CamelModel):

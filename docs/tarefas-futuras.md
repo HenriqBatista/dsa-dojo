@@ -1,7 +1,7 @@
 # Tarefas futuras
 
 Lista de funcionalidades do DSA Dojo, na ordem das fases. Cada fase vira um PR (ou poucos). Última
-revisão em 10/12/2026.
+revisão em 21/12/2026.
 
 **Legenda**
 
@@ -50,7 +50,11 @@ revisão em 10/12/2026.
   submissões e o "resolvido", decidido pelo servidor. Com login, o web lê e grava pela API (update
   otimista); sem login, segue no localStorage. Ao entrar, o progresso local é mesclado ao da API
   (e de novo sempre que ele mudar). As dicas (`hintsUsed`) ficam em 0 até o tutor existir.
-- ⬜ **Fila de revisão** (3 dias com ajuda, 7 sem) e a tela `/review`.
+- ✅ **Fila de revisão** (`GET /review/queue`) e a tela `/review`. O primeiro Submeter todo verde agenda
+  a revisão em 3 dias (com passo, solução ou dica) ou 7 (sem ajuda). Depois que ela vence, outro
+  Submeter verde reagenda, contando só a ajuda usada depois do vencimento: na revisão, os passos e a
+  solução vistos antes aparecem fechados, e reabrir conta como ajuda. A tela mostra os vencidos e as
+  próximas revisões; sem login, pede para entrar.
 
 ## Fase 3: Tutor de IA (implementado pelo Henrique)
 
