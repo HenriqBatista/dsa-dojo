@@ -7,6 +7,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.progress.router import router as progress_router
 from app.modules.review.router import router as review_router
 from app.modules.submissions.router import router as submissions_router
+from app.modules.tutor.router import router as tutor_router
 
 settings = get_settings()
 
@@ -25,6 +26,7 @@ app.include_router(auth_router)
 app.include_router(progress_router)
 app.include_router(review_router)
 app.include_router(submissions_router)
+app.include_router(tutor_router)
 
 
 @app.get("/health")

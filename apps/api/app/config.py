@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     # de verdade só sai com `.get_secret_value()`, no `get_llm_provider`. Sem a chave, o tutor
     # responde 503 `TUTOR_NOT_CONFIGURED` e o resto da API funciona normalmente.
     anthropic_api_key: SecretStr | None = None
+    # Limite de uso do tutor por usuário, em tokens (entrada + saída, revisões incluídas), em
+    # janelas móveis de 1 hora e de 24 horas. Passou de um deles, o tutor responde 429.
+    tutor_hourly_token_limit: int = 60_000
+    tutor_daily_token_limit: int = 300_000
 
     @property
     def is_prod(self) -> bool:

@@ -66,6 +66,11 @@ tests/                  pytest; conftest.py com client, banco de teste e FakePro
 - Só existe o adapter da Anthropic, mais um `FakeProvider` para os testes.
 - Modelos: Haiku 5.5 (`claude-haiku-5-5`) para dicas, Sonnet 5.5 (`claude-sonnet-5-5`) para revisar soluções.
   Use prompt caching no bloco fixo (system + enunciado + raciocínio do problema).
+- Rotas em `app/modules/tutor/` (ADR 0011): o web manda o conteúdo do problema no body. O chat
+  só grava o par pergunta/resposta (`kind=chat`) e soma a dica no `StreamEnd`; a revisão grava
+  com `kind=review` e não conta como dica. O limite soma os tokens de `tutor_messages` em 1 h e
+  24 h (`TUTOR_HOURLY_TOKEN_LIMIT`, `TUTOR_DAILY_TOKEN_LIMIT`) e roda como dependência, antes do
+  stream abrir.
 - **Regra de aprendizado:** `app/llm/` e `app/tutor/` são implementados pelo **Henrique**. O agente
   escreve o esqueleto (assinaturas, docstrings explicando o que cada parte faz e por quê) e os testes,
   e depois revisa o código dele. **Pergunte antes de escrever implementação nessas pastas.**
