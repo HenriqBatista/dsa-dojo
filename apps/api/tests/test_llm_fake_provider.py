@@ -6,11 +6,6 @@ from app.llm.fake_provider import FAKE_STOP_REASON, FAKE_USAGE, FakeProvider
 from app.llm.provider import LLMError
 from app.llm.types import Message, Model, StreamEnd, SystemBlock, TextDelta, Usage
 
-# Tire esta marca quando a #14 estiver pronta: com strict=True, o pytest acusa quando passar.
-pytestmark = pytest.mark.xfail(
-    raises=NotImplementedError, strict=True, reason="FakeProvider é implementado na #14"
-)
-
 MESSAGES = [Message("user", "Por onde começo?")]
 SYSTEM = [SystemBlock("Você é um tutor.", cache=True)]
 

@@ -1,13 +1,7 @@
 """Tradução dos nossos tipos para os parâmetros da Claude API (#14). Sem rede e sem o SDK."""
 
-import pytest
-
 from app.llm.anthropic_provider import to_anthropic_params
 from app.llm.types import Message, Model, SystemBlock
-
-pytestmark = pytest.mark.xfail(
-    raises=NotImplementedError, strict=True, reason="to_anthropic_params é implementado na #14"
-)
 
 
 def test_model_and_max_tokens() -> None:

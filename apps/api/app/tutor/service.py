@@ -24,9 +24,7 @@ class TutorService:
     def __init__(self, provider: LLMProvider) -> None:
         self.provider = provider
 
-    def hint(
-        self, ctx: TutorContext, history: Sequence[Message], user_message: str
-    ) -> Completion:
+    def hint(self, ctx: TutorContext, history: Sequence[Message], user_message: str) -> Completion:
         """Uma dica, sem streaming: `Model.HINT`, `HINT_MAX_TOKENS`, `build_system(ctx)` e
         `build_messages(ctx, history, user_message)`. O `LLMError` do provider sobe sem tratamento.
         """

@@ -1,16 +1,48 @@
 """Dependência do FastAPI que entrega o `LLMProvider` às rotas do tutor (#16)."""
 
+from functools import lru_cache
+from typing import Annotated
+
+from fastapi import Depends
+
+from app.config import Settings, get_settings
+from app.errors import DomainError
+from app.llm.anthropic_provider import AnthropicProvider
 from app.llm.provider import LLMProvider
 
+TUTOR_NOT_CONFIGURED = "TUTOR_NOT_CONFIGURED"
+"""Código do erro quando falta a `ANTHROPIC_API_KEY`. O web mostra "tutor indisponível"."""
 
-def get_llm_provider() -> LLMProvider:
+
+def get_llm_provider(settings: Annotated[Settings, Depends(get_settings)]) -> LLMProvider:
     """Devolve o `AnthropicProvider`, criado com a `ANTHROPIC_API_KEY` do `Settings`.
 
     As rotas recebem o provider por `Depends(get_llm_provider)`. Nos testes,
     `app.dependency_overrides[get_llm_provider] = lambda: FakeProvider([...])` troca pelo fake,
     do mesmo jeito que o `conftest.py` já troca o GitHub pelo `FakeGitHubOAuth`.
 
-    Dica: crie o provider uma vez só (com `functools.lru_cache`, como em `get_settings`), porque o
-    client do SDK reaproveita as conexões HTTP.
+    Sem a chave, levanta `DomainError(TUTOR_NOT_CONFIGURED, ..., 503)`. Como a checagem roda na
+    dependência, antes de a rota abrir o stream SSE, o cliente recebe um JSON de erro comum
+    (`{"error": {code, message}}`), e não um stream quebrado no meio.
     """
-    raise NotImplementedError("Henrique implementa na #14")
+    # A checagem fica aqui, e não no `AnthropicProvider`: o erro é de HTTP (status 503, formato
+    # do `DomainError`), e o adapter só conhece `LLMError`. `ANTHROPIC_API_KEY=` vazia no `.env`
+    # chega como `SecretStr("")`, por isso o `.strip()` além do `None`.
+    key = settings.anthropic_api_key
+    if key is None or not key.get_secret_value().strip():
+        raise DomainError(
+            TUTOR_NOT_CONFIGURED,
+            "O tutor ainda não está disponível: falta configurar a chave da Claude API.",
+            503,
+        )
+    return _anthropic_provider(key.get_secret_value())
+
+
+@lru_cache
+def _anthropic_provider(api_key: str) -> AnthropicProvider:
+    """Cria o provider uma vez só por chave: o client do SDK reaproveita as conexões HTTP.
+
+    O `@lru_cache` saiu do `get_llm_provider` porque agora ele recebe o `Settings`, que não é
+    *hashable*; a chave (uma `str`) é, e serve de chave do cache.
+    """
+    return AnthropicProvider(api_key)
