@@ -4,6 +4,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import get_settings
 from app.errors import register_error_handlers
 from app.modules.auth.router import router as auth_router
+from app.modules.progress.router import router as progress_router
+from app.modules.submissions.router import router as submissions_router
 
 settings = get_settings()
 
@@ -19,6 +21,8 @@ app.add_middleware(
 )
 register_error_handlers(app)
 app.include_router(auth_router)
+app.include_router(progress_router)
+app.include_router(submissions_router)
 
 
 @app.get("/health")

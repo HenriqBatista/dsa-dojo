@@ -1,5 +1,10 @@
-// Formato do progresso local (localStorage) e as transições dele, sem React, para testar.
-// Até a API existir (Fase 2), é aqui que ficam os passos abertos, a solução e as submissões.
+// Formato do progresso e as transições dele, sem React, para testar. Sem login, o progresso fica no
+// localStorage neste formato; com login, a API devolve o mesmo formato (progress-api.ts) e estas
+// transições fazem o update otimista.
+
+/** Prefixo das chaves do progresso local: `dsa-dojo:progress:<slug>`. */
+export const PROGRESS_KEY_PREFIX = 'dsa-dojo:progress:';
+export const progressStorageKey = (slug: string) => `${PROGRESS_KEY_PREFIX}${slug}`;
 
 export type SubmissionLang = 'ts' | 'py';
 
@@ -95,6 +100,18 @@ export function parseProgress(raw: unknown): ProblemProgress | null {
     submissions,
     solvedAt: isNumber(raw.solvedAt) ? raw.solvedAt : null,
   };
+}
+
+/** Abre o passo `index`. Abrir de novo não muda o primeiro instante. */
+export function withStepOpened(progress: ProblemProgress, index: number, now: number): ProblemProgress {
+  if (index in progress.openedSteps) return progress;
+  return { ...progress, openedSteps: { ...progress.openedSteps, [index]: Math.max(0, now - progress.startedAt) } };
+}
+
+/** Marca a solução como vista. Só o primeiro instante conta. */
+export function withSolutionOpened(progress: ProblemProgress, now: number): ProblemProgress {
+  if (progress.solutionOpenedAt !== null) return progress;
+  return { ...progress, solutionOpenedAt: Math.max(0, now - progress.startedAt) };
 }
 
 export type SubmissionInput = Omit<Submission, 'at' | 'submittedAt' | 'openedSteps' | 'solutionOpened'>;

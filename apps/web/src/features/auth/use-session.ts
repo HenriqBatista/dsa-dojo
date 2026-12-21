@@ -27,6 +27,10 @@ export function useLogout() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => apiFetch('/auth/logout', { method: 'POST' }),
-    onSuccess: () => queryClient.setQueryData(meKey, null),
+    onSuccess: () => {
+      // Nada do usuário fica no cache depois de sair (progresso, submissões...).
+      queryClient.setQueryData(meKey, null);
+      queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== meKey[0] });
+    },
   });
 }

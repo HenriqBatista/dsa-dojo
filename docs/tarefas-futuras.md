@@ -35,7 +35,7 @@ revisão em 10/12/2026.
   **Submeter** (todos, Ctrl+Shift+Enter; dos ocultos, só o placar) rodam em TS e Python, com o
   console. A aba **Histórico** mostra as tentativas, da mais recente para a mais antiga, e carrega o
   código de qualquer uma no editor.
-- ✅ **Progresso local** (localStorage), até a API existir: passos abertos (com o tempo), solução aberta,
+- ✅ **Progresso local** (localStorage), hoje o modo sem login: passos abertos (com o tempo), solução aberta,
   o código de cada linguagem e as submissões (no máximo 30 por problema). O problema conta como
   resolvido no primeiro Submeter com todos os casos passando; a página inicial mostra "Resolvido" ou
   "Tentado".
@@ -46,7 +46,10 @@ revisão em 10/12/2026.
 
 - ✅ **Postgres** com SQLModel e Alembic (`users`, `problem_progress`, `submissions`, `tutor_messages`).
 - ✅ **Login com GitHub** (Authlib), allowlist e cookie JWT; rewrite `/api/*` no Next.
-- ⬜ **Progresso e submissões** na API (status, passos e dicas usados, tempo).
+- ✅ **Progresso e submissões** na API (`/progress`, `/submissions`): passos e solução abertos, tempo,
+  submissões e o "resolvido", decidido pelo servidor. Com login, o web lê e grava pela API (update
+  otimista); sem login, segue no localStorage. Ao entrar, o progresso local é mesclado ao da API
+  (e de novo sempre que ele mudar). As dicas (`hintsUsed`) ficam em 0 até o tutor existir.
 - ⬜ **Fila de revisão** (3 dias com ajuda, 7 sem) e a tela `/review`.
 
 ## Fase 3: Tutor de IA (implementado pelo Henrique)
