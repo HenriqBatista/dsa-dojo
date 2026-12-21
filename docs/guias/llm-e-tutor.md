@@ -80,7 +80,9 @@ tokens e `Completion` traz o texto, o uso e o `stop_reason`.
   isso não é necessário.
 
 **No código:** `LLMProvider.stream` produz `TextDelta` e termina com um `StreamEnd`. O
-`FakeProvider` imita isso quebrando a resposta em pedaços. O SSE fica na #16.
+`FakeProvider` imita isso quebrando a resposta em pedaços. O `POST /tutor/chat`
+(`app/modules/tutor/`) repassa cada `TextDelta` como um evento `delta` e termina com `done` (ou
+`error`, se o provedor cair no meio). Ele usa o SSE nativo do FastAPI (`fastapi.sse`).
 
 ---
 
@@ -179,7 +181,8 @@ e `dependencies.py` (a injeção).
 ## 6. Produção (o que vem depois, para você ter o mapa)
 
 - **Rate limiting** por usuário: contar os tokens de `tutor_messages` numa janela e devolver
-  `429` quando passar do limite (#16). Protege a sua conta de uma conversa infinita.
+  `429` quando passar do limite. Protege a sua conta de uma conversa infinita. Já existe: duas
+  janelas móveis (1 h e 24 h) em `app/modules/tutor/service.py`, com os tetos no `Settings`.
 - **Observabilidade** de LLM: registrar o `usage` de cada chamada (tokens de entrada, de saída e
   do cache) para saber o custo real e se o cache está acertando.
 - **Retries com backoff**: o SDK já tenta de novo nos erros temporários (429 e 5xx da API).

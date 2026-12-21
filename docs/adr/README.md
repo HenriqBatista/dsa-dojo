@@ -28,3 +28,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0008](0008-codigo-em-ingles-texto-em-portugues.md) | Código em inglês, texto em português                 | aceita | 2026-12-07 |
 | [0009](0009-tanstack-query-sem-shadcn.md)           | TanStack Query no cliente, sem shadcn/ui             | aceita | 2026-12-09 |
 | [0010](0010-llm-provider-devolve-uso.md)            | `LLMProvider` devolve uso de tokens e eventos        | aceita | 2026-12-21 |
+| [0011](0011-contexto-do-tutor-vem-do-web.md)        | O contexto do tutor vem do web; limite por tokens    | aceita | 2026-12-21 |

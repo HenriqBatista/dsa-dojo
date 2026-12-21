@@ -64,7 +64,8 @@ revisão em 21/12/2026.
   Henrique, com comentários didáticos ("O que era para fazer" / "O que foi feito").
 - ✅ **Contexto e prompts do tutor socrático**, com prompt caching, implementados pelo agente a
   pedido do Henrique, com os mesmos comentários didáticos.
-- ⬜ **`POST /tutor/chat` (SSE) e `POST /tutor/review`**, com limite de uso.
+- ✅ **`POST /tutor/chat` (SSE) e `POST /tutor/review`**, com mensagens em `tutor_messages`,
+  dicas no progresso e limite de uso por tokens em 1 h e 24 h (429 `TUTOR_LIMIT_REACHED`).
 - ⬜ **Gaveta do tutor** no web (Ctrl+I), em streaming. Sem a `ANTHROPIC_API_KEY`, a API responde
   503 `TUTOR_NOT_CONFIGURED`: a gaveta mostra "tutor indisponível" em vez de um erro genérico.
 

@@ -60,6 +60,13 @@ class TutorRole(StrEnum):
     ASSISTANT = "assistant"
 
 
+class TutorKind(StrEnum):
+    """De qual conversa a mensagem é: o chat de dicas ou uma revisão da solução."""
+
+    CHAT = "chat"
+    REVIEW = "review"
+
+
 class User(SQLModel, table=True):
     """Pessoa logada pelo GitHub (ADR 0005)."""
 
@@ -125,12 +132,18 @@ class TutorMessage(SQLModel, table=True):
     """Mensagem da conversa com o tutor num problema. Os tokens alimentam o limite de uso."""
 
     __tablename__ = "tutor_messages"
-    __table_args__ = (Index(None, "user_id", "problem_slug", "created_at"),)
+    __table_args__ = (
+        Index(None, "user_id", "problem_slug", "created_at"),
+        # O limite de uso soma os tokens do usuário em todos os problemas.
+        Index(None, "user_id", "created_at"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE")
     problem_slug: str
     role: TutorRole = Field(sa_type=_str_enum(TutorRole))
+    # O histórico do chat ignora as revisões, mas as duas contam no limite de uso.
+    kind: TutorKind = Field(default=TutorKind.CHAT, sa_type=_str_enum(TutorKind))
     content: str = Field(sa_type=Text)
     step_index: int | None = None
     input_tokens: int | None = None
