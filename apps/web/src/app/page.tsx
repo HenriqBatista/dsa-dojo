@@ -1,5 +1,5 @@
 import { difficultyNames, patternNames } from '@dsa-dojo/content';
-import { ChevronRight } from 'lucide-react';
+import { CalendarClock, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { SessionCell } from '@/features/auth/SessionCell';
@@ -19,6 +19,13 @@ export default async function Home() {
           DSA Dojo
         </span>
         <div className="ml-auto flex">
+          <Link
+            href="/review"
+            className="flex shrink-0 items-center gap-2 border-l border-rule px-4 font-label text-sm font-semibold uppercase tracking-[0.08em] text-ink hover:bg-tone-1"
+          >
+            <CalendarClock aria-hidden className="size-3.5" strokeWidth={2} />
+            Revisão
+          </Link>
           <SessionCell />
           <ThemeToggle />
         </div>

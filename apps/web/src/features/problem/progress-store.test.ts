@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { addSubmission, emptyProgress, MAX_SUBMISSIONS, parseProgress, type SubmissionInput } from './progress-store';
+import {
+  addSubmission,
+  emptyProgress,
+  MAX_SUBMISSIONS,
+  parseProgress,
+  progressInView,
+  type SubmissionInput,
+  withSolutionOpened,
+  withStepOpened,
+} from './progress-store';
 
 const input = (overrides: Partial<SubmissionInput> = {}): SubmissionInput => ({
   lang: 'ts',
@@ -73,5 +82,41 @@ describe('addSubmission', () => {
     let progress = addSubmission(emptyProgress(0), input({ status: 'compile-error', passed: 0 }), 100);
     progress = addSubmission(progress, input({ status: 'timeout', passed: 10 }), 200);
     expect(progress.solvedAt).toBeNull();
+  });
+});
+
+describe('revisão vencida', () => {
+  const start = 1_000_000;
+  const review = { dueAt: start + 100_000, openedSteps: {}, solutionOpenedAt: null };
+  const solved = {
+    ...emptyProgress(start),
+    openedSteps: { 0: 1000 },
+    solutionOpenedAt: 2000,
+    solvedAt: 3000,
+    review,
+  };
+
+  it('mostra fechado o que foi aberto antes do vencimento', () => {
+    const view = progressInView(solved);
+    expect(view.openedSteps).toEqual({});
+    expect(view.solutionOpenedAt).toBeNull();
+    expect(progressInView(emptyProgress(start))).toEqual(emptyProgress(start));
+  });
+
+  it('reabrir marca só na revisão e mantém a primeira abertura', () => {
+    const now = start + 200_000;
+    const step = withStepOpened(solved, 0, now);
+    expect(step.openedSteps).toEqual({ 0: 1000 });
+    expect(step.review?.openedSteps).toEqual({ 0: 200_000 });
+
+    const solution = withSolutionOpened(solved, now);
+    expect(solution.solutionOpenedAt).toBe(2000);
+    expect(solution.review?.solutionOpenedAt).toBe(200_000);
+  });
+
+  it('um passo novo na revisão entra nos dois', () => {
+    const step = withStepOpened(solved, 1, start + 200_000);
+    expect(step.openedSteps).toEqual({ 0: 1000, 1: 200_000 });
+    expect(step.review?.openedSteps).toEqual({ 1: 200_000 });
   });
 });

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { useMe } from '@/features/auth/use-session';
+import { reviewQueryKey } from '@/features/review/use-review-queue';
 import {
   createSubmission,
   fetchProgress,
@@ -153,12 +154,14 @@ function useRemoteProgress(slug: string, enabled: boolean): ProgressApi {
     onError: (_error, _action, context) => {
       if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
     },
-    onSettled: () => {
+    onSettled: (_data, _error, action) => {
       // Só a última ação em voo recarrega: senão uma resposta antiga apagaria o otimista de outra.
       if (queryClient.isMutating({ mutationKey: queryKey }) === 1) {
         void queryClient.invalidateQueries({ queryKey });
       }
       void queryClient.invalidateQueries({ queryKey: progressListQueryKey });
+      // Um Submeter todo verde pode agendar (ou reagendar) a revisão.
+      if (action.kind === 'submission') void queryClient.invalidateQueries({ queryKey: reviewQueryKey });
     },
   });
 

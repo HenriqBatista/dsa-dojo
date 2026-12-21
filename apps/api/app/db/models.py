@@ -78,7 +78,10 @@ class ProblemProgress(SQLModel, table=True):
     """Progresso de um usuário num problema: ajuda usada e quando resolveu."""
 
     __tablename__ = "problem_progress"
-    __table_args__ = (UniqueConstraint("user_id", "problem_slug"),)
+    __table_args__ = (
+        UniqueConstraint("user_id", "problem_slug"),
+        Index(None, "user_id", "next_review_at"),
+    )
 
     id: int | None = Field(default=None, primary_key=True)
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE")
@@ -87,8 +90,14 @@ class ProblemProgress(SQLModel, table=True):
     # Índice do passo (como texto, porque é chave JSON) -> ms desde started_at.
     opened_steps: dict[str, int] = Field(default_factory=dict, sa_type=JSONB)
     solution_opened_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+    # A última abertura de cada passo (ms desde started_at) e da solução, contando as reaberturas na
+    # revisão. Os campos acima guardam só a primeira.
+    steps_last_opened: dict[str, int] = Field(default_factory=dict, sa_type=JSONB)
+    solution_last_opened_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
     hints_used: int = 0
     solved_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
+    # Quando o problema entra na fila de revisão. Nulo até ser resolvido.
+    next_review_at: datetime | None = Field(default=None, sa_type=DateTime(timezone=True))
     updated_at: datetime = _timestamp(onupdate=True)
 
 

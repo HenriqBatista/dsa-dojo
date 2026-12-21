@@ -32,7 +32,26 @@ export type ProblemProgress = {
   submissions: Submission[];
   /** O primeiro Submeter com todos os casos passando (ms desde `startedAt`). */
   solvedAt: number | null;
+  /** Só com login, com a revisão vencida (a fila de revisão é da API). */
+  review?: ReviewHelp;
 };
+
+/**
+ * A revisão vencida e a ajuda aberta desde o vencimento (ms desde `startedAt` da última abertura).
+ * Durante a revisão, o que só foi aberto antes do vencimento aparece fechado de novo.
+ */
+export type ReviewHelp = {
+  dueAt: number;
+  openedSteps: Record<number, number>;
+  solutionOpenedAt: number | null;
+};
+
+/** O que a tela mostra como aberto: na revisão, só a ajuda aberta desde o vencimento. */
+export function progressInView(progress: ProblemProgress): ProblemProgress {
+  const { review } = progress;
+  if (!review) return progress;
+  return { ...progress, openedSteps: review.openedSteps, solutionOpenedAt: review.solutionOpenedAt };
+}
 
 export const MAX_SUBMISSIONS = 30;
 
@@ -102,16 +121,24 @@ export function parseProgress(raw: unknown): ProblemProgress | null {
   };
 }
 
-/** Abre o passo `index`. Abrir de novo não muda o primeiro instante. */
+/** Abre o passo `index`. Abrir de novo não muda o primeiro instante; na revisão, reabre o passo. */
 export function withStepOpened(progress: ProblemProgress, index: number, now: number): ProblemProgress {
-  if (index in progress.openedSteps) return progress;
-  return { ...progress, openedSteps: { ...progress.openedSteps, [index]: Math.max(0, now - progress.startedAt) } };
+  const at = Math.max(0, now - progress.startedAt);
+  const { review } = progress;
+  const reopen = review !== undefined && !(index in review.openedSteps);
+  const reopened = reopen ? { review: { ...review, openedSteps: { ...review.openedSteps, [index]: at } } } : {};
+  if (index in progress.openedSteps) return reopen ? { ...progress, ...reopened } : progress;
+  return { ...progress, ...reopened, openedSteps: { ...progress.openedSteps, [index]: at } };
 }
 
-/** Marca a solução como vista. Só o primeiro instante conta. */
+/** Marca a solução como vista. Só o primeiro instante conta; na revisão, reabre a solução. */
 export function withSolutionOpened(progress: ProblemProgress, now: number): ProblemProgress {
-  if (progress.solutionOpenedAt !== null) return progress;
-  return { ...progress, solutionOpenedAt: Math.max(0, now - progress.startedAt) };
+  const at = Math.max(0, now - progress.startedAt);
+  const { review } = progress;
+  const reopen = review !== undefined && review.solutionOpenedAt === null;
+  const reopened = reopen ? { review: { ...review, solutionOpenedAt: at } } : {};
+  if (progress.solutionOpenedAt !== null) return reopen ? { ...progress, ...reopened } : progress;
+  return { ...progress, ...reopened, solutionOpenedAt: at };
 }
 
 export type SubmissionInput = Omit<Submission, 'at' | 'submittedAt' | 'openedSteps' | 'solutionOpened'>;

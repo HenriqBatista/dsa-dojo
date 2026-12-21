@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useMe } from '@/features/auth/use-session';
+import { reviewQueryKey } from '@/features/review/use-review-queue';
 import { collectLocalProgress, importProgress, progressFingerprint } from './progress-api';
 import { progressQueryRoot } from './use-problem-progress';
 
@@ -33,7 +34,10 @@ export function useProgressMigration(): void {
     },
     onSuccess: ({ userId, fingerprint, imported }) => {
       window.localStorage.setItem(migrationFlagKey(userId), fingerprint);
-      if (imported) void queryClient.invalidateQueries({ queryKey: progressQueryRoot });
+      if (!imported) return;
+      void queryClient.invalidateQueries({ queryKey: progressQueryRoot });
+      // O import agenda as revisões do que foi resolvido sem login.
+      void queryClient.invalidateQueries({ queryKey: reviewQueryKey });
     },
     onError: () => {
       attempted.current = null;

@@ -14,6 +14,7 @@ from app.modules.progress.schemas import (
     ProgressOut,
     ProgressSummaryOut,
 )
+from app.modules.review import service as review_service
 from app.modules.submissions import repository as submissions_repository
 from app.modules.submissions.schemas import SubmissionOut
 
@@ -53,6 +54,7 @@ def to_out(session: Session, progress: ProblemProgress) -> ProgressOut:
         solved_at_ms=ms_between(start, progress.solved_at) if progress.solved_at else None,
         hints_used=progress.hints_used,
         submissions=[SubmissionOut.model_validate(s) for s in reversed(recent)],
+        review=review_service.review_help(progress, utcnow()),
     )
 
 
@@ -71,24 +73,28 @@ def start(session: Session, user_id: int, problem_slug: str) -> tuple[ProgressOu
 
 
 def open_step(session: Session, user_id: int, problem_slug: str, index: int) -> ProgressOut:
-    """Grava quando o passo foi aberto. Abrir de novo não muda o primeiro instante."""
+    """Grava quando o passo foi aberto. Abrir de novo (na revisão) não muda o primeiro instante,
+    só a última abertura."""
     progress, _ = repository.get_or_create_progress(session, user_id, problem_slug)
     key = str(index)
+    elapsed = ms_between(progress.started_at, utcnow())
+    # Dicts novos: o SQLAlchemy não percebe mudança dentro do JSONB.
     if key not in progress.opened_steps:
-        # Um dict novo: o SQLAlchemy não percebe mudança dentro do JSONB.
-        elapsed = ms_between(progress.started_at, utcnow())
         progress.opened_steps = {**progress.opened_steps, key: elapsed}
-        repository.save(session, progress)
+    progress.steps_last_opened = {**progress.steps_last_opened, key: elapsed}
+    repository.save(session, progress)
     session.commit()
     return to_out(session, progress)
 
 
 def open_solution(session: Session, user_id: int, problem_slug: str) -> ProgressOut:
-    """Marca a solução como vista. Só o primeiro instante conta."""
+    """Marca a solução como vista. Guarda a primeira vez e a última (reabrir na revisão)."""
     progress, _ = repository.get_or_create_progress(session, user_id, problem_slug)
+    now = utcnow()
     if progress.solution_opened_at is None:
-        progress.solution_opened_at = utcnow()
-        repository.save(session, progress)
+        progress.solution_opened_at = now
+    progress.solution_last_opened_at = now
+    repository.save(session, progress)
     session.commit()
     return to_out(session, progress)
 
@@ -122,13 +128,22 @@ def _merge(session: Session, user_id: int, local: ImportedProgress) -> None:
         steps[key] = local_at if server_at is None else min(server_at, local_at)
 
     new_start = min(progress.started_at, local_start)
+    # As reaberturas só existem no servidor: o mesmo instante, contado do novo início.
+    last_opened = {
+        key: progress.started_at + ms * _MS for key, ms in progress.steps_last_opened.items()
+    }
     progress.started_at = new_start
     progress.opened_steps = {key: ms_between(new_start, at) for key, at in steps.items()}
+    progress.steps_last_opened = {key: ms_between(new_start, at) for key, at in last_opened.items()}
     if local.solution_opened_at is not None:
         local_solution = local_start + local.solution_opened_at * _MS
         progress.solution_opened_at = _earliest(progress.solution_opened_at, local_solution)
+    previous_solved_at = progress.solved_at
     if local.solved_at is not None:
         progress.solved_at = _earliest(progress.solved_at, local_start + local.solved_at * _MS)
+    # Resolvido sem login: entra na fila de revisão (ou é reagendado) a partir de quando foi
+    # resolvido.
+    review_service.schedule_from_solved_at(progress, previous_solved_at)
     repository.save(session, progress)
 
     # A mesma submissão (mesmo instante de envio) não entra duas vezes: o import é idempotente.
