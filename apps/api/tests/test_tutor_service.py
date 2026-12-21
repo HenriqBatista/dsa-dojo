@@ -10,10 +10,6 @@ from app.tutor.context import TutorContext
 from app.tutor.prompts import REVIEW_SYSTEM_PROMPT, SOCRATIC_SYSTEM_PROMPT
 from app.tutor.service import HINT_MAX_TOKENS, REVIEW_MAX_TOKENS, TutorService
 
-pytestmark = pytest.mark.xfail(
-    raises=NotImplementedError, strict=True, reason="O FakeProvider (#14) e o serviço (#15)"
-)
-
 CTX = TutorContext(
     problem_slug="two-sum",
     title="Soma de Dois",
@@ -61,8 +57,21 @@ def test_review_uses_review_model_and_prompt() -> None:
     assert call.model is Model.REVIEW
     assert call.max_tokens == REVIEW_MAX_TOKENS
     assert call.system[0].text == REVIEW_SYSTEM_PROMPT
+    (message,) = call.messages
+    assert message.role == "user"
+    assert CTX.code in message.content
 
 
 def test_provider_error_propagates() -> None:
     with pytest.raises(LLMError):
         TutorService(FakeProvider([])).hint(CTX, HISTORY, "Oi?")
+
+
+def test_stream_hint_error_surfaces_only_when_iterating() -> None:
+    """`stream_hint` é um gerador: chamar não faz nada, o erro aparece na primeira iteração."""
+    fake = FakeProvider([])
+    events = TutorService(fake).stream_hint(CTX, HISTORY, "Oi?")
+
+    assert fake.calls == []
+    with pytest.raises(LLMError):
+        next(events)
