@@ -1,6 +1,6 @@
 # 0004. Tutor com Claude por trás de um LLMProvider mínimo
 
-- **Status:** aceita
+- **Status:** aceita; a assinatura da interface foi substituída por [0010](0010-llm-provider-devolve-uso.md)
 - **Data:** 2026-12-07
 
 ## Contexto
