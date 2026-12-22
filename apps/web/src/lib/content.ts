@@ -2,16 +2,20 @@ import { existsSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  type PatternSlug,
   type ProblemMeta,
   parseReasoning,
+  patternSlugs,
   problemMetaSchema,
   type ReasoningStep,
   type TestCase,
   testsSchema,
 } from '@dsa-dojo/content';
+import { groupByTrack, type Track } from '@/features/tracks/tracks';
 
 // O conteúdo é lido no servidor, no build (generateStaticParams) ou na requisição.
 const problemsRoot = join(process.cwd(), '..', '..', 'packages', 'content', 'problems');
+const tracksRoot = join(process.cwd(), '..', '..', 'packages', 'content', 'tracks');
 
 export type Lang = 'ts' | 'py';
 
@@ -73,4 +77,27 @@ export async function loadAllTests(slug: string): Promise<TestCase[] | null> {
   'use cache';
   if (!listProblemSlugs().includes(slug)) return null;
   return testsSchema.parse(JSON.parse(await read(slug, 'tests.json')));
+}
+
+const lessonPath = (pattern: PatternSlug) => join(tracksRoot, pattern, 'lesson.mdx');
+
+/** Todas as trilhas, na ordem de estudo, inclusive as que ainda não têm conteúdo. */
+export async function loadTracks(): Promise<Track[]> {
+  'use cache';
+  const problems = await Promise.all(listProblemSlugs().map(loadProblem));
+  return groupByTrack(
+    problems.flatMap((problem) => {
+      if (!problem) return [];
+      const { slug, title, pattern, difficulty, order } = problem.meta;
+      return [{ slug, title, pattern, difficulty, order }];
+    }),
+    patternSlugs.filter((pattern) => existsSync(lessonPath(pattern))),
+  );
+}
+
+/** O MDX da lição, ou `null` se ela ainda não foi escrita. */
+export async function loadLesson(pattern: PatternSlug): Promise<string | null> {
+  'use cache';
+  if (!patternSlugs.includes(pattern) || !existsSync(lessonPath(pattern))) return null;
+  return readFile(lessonPath(pattern), 'utf8');
 }

@@ -27,7 +27,7 @@ impeccable. Leia os dois antes de criar ou mudar qualquer tela.
 
 ```
 src/
-  app/                  rotas do App Router: /, /tracks/[slug], /problems/[slug], /review
+  app/                  rotas do App Router: /, /tracks/[pattern], /problems/[slug], /review
   features/<area>/      tudo de uma área: componentes, hooks e chamadas à API
                         (problem, editor, runner, tutor, progress, tracks)
   components/           componentes próprios reutilizáveis

@@ -157,8 +157,15 @@
     text-transform: uppercase;
     color: var(--tone-8);
   }
+  /* Subtítulo de lição, um nível abaixo do h3. */
+  & h4 {
+    margin-top: 1.4em;
+    font-weight: 600;
+    color: var(--tone-8);
+  }
   & h2 + *,
-  & h3 + * {
+  & h3 + *,
+  & h4 + * {
     margin-top: 0.5em;
   }
   & strong {

@@ -123,6 +123,7 @@ export function ProblemScreen({ problem, statement, statementSource, steps }: Pr
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-clip">
       <TopStrip
+        pattern={problem.meta.pattern}
         patternName={problem.patternName}
         title={problem.meta.title}
         startedAt={progress?.startedAt ?? null}
