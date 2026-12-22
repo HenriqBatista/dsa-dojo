@@ -7,7 +7,7 @@ import pytest
 from google.genai import types
 
 from app.llm.gemini_provider import (
-    HINT_THINKING_BUDGET,
+    HINT_THINKING_LEVEL,
     GeminiProvider,
     _to_stop_reason,
     _to_usage,
@@ -56,13 +56,16 @@ def test_without_system_the_key_is_left_out() -> None:
     assert "system_instruction" not in params["config"]
 
 
-def test_zero_thinking_budget_is_kept() -> None:
-    params = to_gemini_params([Message("user", "oi")], [], "gemini-teste", 100, thinking_budget=0)
+def test_thinking_level_goes_to_the_config() -> None:
+    params = to_gemini_params(
+        [Message("user", "oi")], [], "gemini-teste", 100, types.ThinkingLevel.MINIMAL
+    )
 
-    assert params["config"]["thinking_config"] == {"thinking_budget": 0}
+    # Nível, e não `thinking_budget`: o Gemini 3 responde 400 a `thinking_budget=0`.
+    assert params["config"]["thinking_config"] == {"thinking_level": types.ThinkingLevel.MINIMAL}
 
 
-def test_without_thinking_budget_the_model_default_is_kept() -> None:
+def test_without_thinking_level_the_model_default_is_kept() -> None:
     params = to_gemini_params([Message("user", "oi")], [], "gemini-teste", 100)
 
     assert "thinking_config" not in params["config"]
@@ -79,7 +82,7 @@ def test_each_task_uses_its_model_and_only_the_hint_turns_thinking_off() -> None
     review = provider._params(messages, [], Model.REVIEW, 100)
 
     assert hint["model"] == "flash"
-    assert hint["config"]["thinking_config"] == {"thinking_budget": HINT_THINKING_BUDGET}
+    assert hint["config"]["thinking_config"] == {"thinking_level": HINT_THINKING_LEVEL}
     assert review["model"] == "pro"
     assert "thinking_config" not in review["config"]
 

@@ -154,10 +154,12 @@ numa string só (`system_instruction`), na mesma ordem. A regra "o estável prim
 por último" continua valendo, porque é ela que deixa o prefixo idêntico. A diferença é que não dá
 para *forçar* o cache: o `usage_metadata.cached_content_token_count` diz se ele aconteceu.
 
-Outra diferença é o **raciocínio (thinking)**. Os modelos Flash do Gemini pensam antes de
+Outra diferença é o **raciocínio (thinking)**. Os modelos Gemini 3 pensam antes de
 responder, e esses tokens saem do mesmo `max_output_tokens` da resposta: uma dica com teto baixo
-poderia gastar tudo pensando e chegar cortada. Por isso a dica roda com `thinking_budget=0`, e os
-tokens de raciocínio somam no `output_tokens` do `Usage`, porque também contam no limite de uso.
+poderia gastar tudo pensando e chegar cortada. Por isso a dica roda com o raciocínio mínimo
+(`thinking_level="minimal"`; o Gemini 2.5 usava `thinking_budget`, que no Gemini 3 dá erro 400),
+e os tokens de raciocínio somam no `output_tokens` do `Usage`, porque também contam no limite de
+uso.
 
 ---
 

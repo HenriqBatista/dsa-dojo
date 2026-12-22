@@ -25,7 +25,7 @@ prendia o resto do código a um provedor.
   frequência.
 - O `SystemBlock.cache` é ignorado pelo Gemini, que faz cache implícito. O `Usage` desconta da
   entrada os tokens lidos do cache e soma à saída os tokens de raciocínio (thinking). A dica
-  roda com `thinking_budget=0`.
+  roda com o raciocínio mínimo (`thinking_level="minimal"`, o controle dos modelos Gemini 3).
 - A Anthropic continua sendo o provedor de destino.
 
 ## Alternativas descartadas
@@ -44,6 +44,7 @@ prendia o resto do código a um provedor.
 - Os limites do plano grátis são baixos: um 429 do Gemini vira `LLMError`, e o tutor mostra o
   erro comum de provedor indisponível.
 - O cache do Gemini é implícito: não dá para garantir um cache hit, só manter o prefixo estável.
-- O `thinking_budget=0` só funciona nos modelos que permitem desligar o raciocínio (os Flash). Um
-  modelo de dica que não permite responde com erro.
+- O `thinking_level` só existe a partir do Gemini 3; o Gemini 2.5 usava `thinking_budget` e já não
+  aceita contas novas. Os modelos configurados precisam ser Gemini 3 ou mais novos. Os padrões
+  são `gemini-3.5-flash-lite` nos dois papéis, os que responderam nos testes com a chave real.
 - Há dois adapters para manter. A interface continua mínima, sem tool use nem visão.

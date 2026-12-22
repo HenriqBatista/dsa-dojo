@@ -38,8 +38,8 @@ class Settings(BaseSettings):
     # Gemini (Google AI Studio). Os nomes dos modelos ficam aqui, e não no código, porque os do
     # plano grátis mudam com frequência: confira em aistudio.google.com.
     gemini_api_key: SecretStr | None = None
-    gemini_hint_model: str = "gemini-2.5-flash"
-    gemini_review_model: str = "gemini-2.5-pro"
+    gemini_hint_model: str = "gemini-3.5-flash-lite"
+    gemini_review_model: str = "gemini-3.5-flash-lite"
     # Limite de uso do tutor por usuário, em tokens (entrada + saída, revisões incluídas), em
     # janelas móveis de 1 hora e de 24 horas. Passou de um deles, o tutor responde 429.
     tutor_hourly_token_limit: int = 60_000

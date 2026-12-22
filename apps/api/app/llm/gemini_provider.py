@@ -15,8 +15,9 @@ O que muda em relação à Claude API:
 - **Não existe breakpoint de cache**: o Gemini cacheia prefixos repetidos sozinho (*cache
   implícito*), então o `SystemBlock.cache` é ignorado. Manter os blocos na mesma ordem continua
   ajudando, porque o prefixo fica idêntico de uma chamada para outra.
-- Os modelos Flash **raciocinam** (*thinking*) antes de responder, e esses tokens saem do mesmo
-  `max_output_tokens` da resposta. Por isso a dica desliga o raciocínio (`thinking_budget=0`).
+- Os modelos Gemini 3 **raciocinam** (*thinking*) antes de responder, e esses tokens saem do mesmo
+  `max_output_tokens` da resposta. Por isso a dica usa o raciocínio mínimo
+  (`thinking_level="minimal"`).
 
 Os comentários "O que era para fazer" / "O que foi feito" marcam os pontos que eram do Henrique.
 """
@@ -43,9 +44,13 @@ from app.llm.types import (
 DEFAULT_STOP_REASON = "end_turn"
 """O mesmo vocabulário do adapter da Anthropic, para o resto da API não depender do provedor."""
 
-HINT_THINKING_BUDGET = 0
-"""Tokens de raciocínio na dica. Zero desliga o thinking: a dica é curta e precisa ser rápida, e o
-raciocínio comeria o `HINT_MAX_TOKENS`. Só os modelos Flash aceitam 0; o Pro exige raciocinar."""
+HINT_THINKING_LEVEL: types.ThinkingLevel = types.ThinkingLevel.MINIMAL
+"""Quanto a dica raciocina. A dica é curta e precisa ser rápida, e o raciocínio comeria o
+`HINT_MAX_TOKENS`, então ela usa o nível mínimo.
+
+Os modelos Gemini 3 controlam o raciocínio por **nível** (`thinking_level`: `minimal`, `low`,
+`medium`, `high`...). O `thinking_budget` (um número de tokens) era o controle do Gemini 2.5: no
+`gemini-3.5-flash-lite`, `thinking_budget=0` responde 400 `INVALID_ARGUMENT`."""
 
 GEMINI_ERRORS: tuple[type[Exception], ...] = (
     errors.APIError,
@@ -75,12 +80,12 @@ def to_gemini_params(
     system: Sequence[SystemBlock],
     model_name: str,
     max_tokens: int,
-    thinking_budget: int | None = None,
+    thinking_level: types.ThinkingLevel | None = None,
 ) -> GeminiParams:
     """Traduz uma chamada do `LLMProvider` para os argumentos do SDK do Gemini.
 
     Regras:
-    - `model_name` já é o nome do modelo (`"gemini-2.5-flash"`): o `GeminiProvider` traduz a
+    - `model_name` já é o nome do modelo (`"gemini-3.5-flash-lite"`): o `GeminiProvider` traduz a
       tarefa (`Model`) antes de chamar esta função.
     - Cada `Message` vira `{"role": ..., "parts": [{"text": ...}]}`, na mesma ordem, com
       `assistant` → `"model"`.
@@ -88,7 +93,7 @@ def to_gemini_params(
       `config["system_instruction"]`. O `cache` é ignorado (o cache do Gemini é implícito).
       Sem blocos, a chave fica de fora.
     - `max_tokens` vira `config["max_output_tokens"]`.
-    - `thinking_budget`, quando não é `None`, vira `config["thinking_config"]`. `None` deixa o
+    - `thinking_level`, quando não é `None`, vira `config["thinking_config"]`. `None` deixa o
       padrão do modelo.
     """
     # O que era para fazer: traduzir os NOSSOS tipos para os dicionários que o SDK aceita.
@@ -114,10 +119,9 @@ def to_gemini_params(
     if system:
         config["system_instruction"] = "\n\n".join(block.text for block in system)
 
-    # `is not None`, e não `if thinking_budget:`: o 0 é um valor válido (desliga o raciocínio),
-    # mas em Python `if 0:` é falso e o 0 seria descartado.
-    if thinking_budget is not None:
-        config["thinking_config"] = {"thinking_budget": thinking_budget}
+    # Sem `thinking_config`, o modelo raciocina o quanto quiser (o padrão dele).
+    if thinking_level is not None:
+        config["thinking_config"] = {"thinking_level": thinking_level}
 
     return {"model": model_name, "contents": contents, "config": config}
 
@@ -171,7 +175,7 @@ class GeminiProvider:
     - `__init__`: cria e guarda um `genai.Client(api_key=api_key)`. A chave vem do `Settings`
       (`GEMINI_API_KEY`), e os nomes dos modelos também (`GEMINI_HINT_MODEL`,
       `GEMINI_REVIEW_MODEL`).
-    - `_params`: traduz a tarefa (`Model`) para o modelo e o orçamento de raciocínio, e chama o
+    - `_params`: traduz a tarefa (`Model`) para o modelo e o nível de raciocínio, e chama o
       `to_gemini_params`.
     - `chat`: `client.models.generate_content(**params)`. O texto está em `response.text` (vem
       `None` quando a resposta não tem texto), o motivo da parada em
@@ -199,8 +203,8 @@ class GeminiProvider:
     ) -> GeminiParams:
         # Só a dica desliga o raciocínio. Na revisão, `None` deixa o modelo raciocinar quanto
         # achar necessário: é ali que o raciocínio mais ajuda, e ela roda poucas vezes.
-        thinking_budget = HINT_THINKING_BUDGET if model is Model.HINT else None
-        return to_gemini_params(messages, system, self._models[model], max_tokens, thinking_budget)
+        thinking_level = HINT_THINKING_LEVEL if model is Model.HINT else None
+        return to_gemini_params(messages, system, self._models[model], max_tokens, thinking_level)
 
     def chat(
         self,
