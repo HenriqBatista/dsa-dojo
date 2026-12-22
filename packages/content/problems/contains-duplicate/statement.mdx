@@ -1,0 +1,38 @@
+Na entrada de um evento, cada ingresso tem um código numérico e só deveria ser usado uma vez. No fim
+da noite, você recebe a lista `nums` com os códigos lidos na catraca, na ordem em que passaram.
+
+Devolva `true` se **algum código aparece mais de uma vez** na lista e `false` se todos são diferentes.
+
+## Exemplos
+
+**Exemplo 1**
+
+```
+nums = [7, 3, 9, 3]
+resposta: true
+```
+
+O código `3` passou duas vezes.
+
+**Exemplo 2**
+
+```
+nums = [4, 1, 8]
+resposta: false
+```
+
+Os três códigos são diferentes.
+
+**Exemplo 3**
+
+```
+nums = [-2, 0, 2, -2, 0]
+resposta: true
+```
+
+Dois códigos se repetem, o `-2` e o `0`. Um só já bastaria. O `2` e o `-2` são códigos diferentes.
+
+## Restrições
+
+- `1 <= nums.length <= 10⁴`
+- `-10⁹ <= nums[i] <= 10⁹`

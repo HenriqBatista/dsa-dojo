@@ -1,7 +1,7 @@
 # Tarefas futuras
 
 Lista de funcionalidades do DSA Dojo, na ordem das fases. Cada fase vira um PR (ou poucos). Última
-revisão em 21/12/2026.
+revisão em 22/12/2026.
 
 **Legenda**
 
@@ -16,7 +16,7 @@ revisão em 21/12/2026.
 - ✅ **Monorepo** pnpm + uv, com `apps/web`, `apps/api`, `packages/runner` e `packages/content`.
 - ✅ **Qualidade**: Biome, Vitest, ruff e pytest. CI no GitHub Actions (`ci-web`, `ci-api`).
 - ✅ **Instruções para agentes** (`AGENTS.md` + `CLAUDE.md`), ADRs e este roadmap.
-- 🟡 **Schema do conteúdo** (Zod) e comparadores do runner, com testes. Ainda não há problemas.
+- ✅ **Schema do conteúdo** (Zod) e comparadores do runner, com testes.
 
 ## Antes da F1: design
 
@@ -79,9 +79,9 @@ revisão em 21/12/2026.
 - ✅ **Telas de trilha e de lição**: `/tracks/[pattern]` mostra a lição (`lesson.mdx`) e os problemas em
   ordem de dificuldade, com o progresso de cada um. A página inicial é organizada por trilha, e as que
   ainda não têm conteúdo aparecem como "Em preparação".
-- ⬜ **6 trilhas com lição**: Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search e
-  Linked List.
-- ⬜ **Cerca de 25 problemas** clássicos, com enunciados originais.
+- 🟡 **6 trilhas com lição**: Arrays & Hashing está pronta. Faltam Two Pointers, Sliding Window, Stack,
+  Binary Search e Linked List.
+- 🟡 **Cerca de 25 problemas** clássicos, com enunciados originais. Há 5, todos de Arrays & Hashing.
 - ✅ **Helpers `ListNode` e `TreeNode`** no runner (ADR 0013): o campo `io` do `meta.json` diz
   o que converter entre array e nó, em TS e Python, no editor e no `validate-content`.
 

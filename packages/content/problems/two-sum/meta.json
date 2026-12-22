@@ -9,5 +9,5 @@
     "py": "two_sum(nums: list[int], target: int) -> list[int]"
   },
   "compare": "exact",
-  "order": 1
+  "order": 3
 }

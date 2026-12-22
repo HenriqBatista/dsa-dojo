@@ -1,0 +1,140 @@
+Muita solução lenta tem a mesma causa: um laço que, a cada volta, **procura de novo** algo que o
+programa já viu. Este padrão ensina a anotar o que você viu, de um jeito que a consulta seja imediata.
+
+Diante de uma força bruta com dois laços, faça esta pergunta: **o que o laço de dentro está
+procurando?** Se a resposta for um valor específico, uma quantidade ou um grupo, é provável que uma
+estrutura de hash faça esse trabalho por você.
+
+## A troca: memória por tempo
+
+Imagine uma pilha de fichas fora de ordem. Para saber se a ficha 482 está lá, você olha uma por uma.
+Agora imagine um armário com gavetas numeradas: você calcula a gaveta e abre só ela.
+
+O hash é esse cálculo. Ele transforma a chave (um número, um texto) na posição onde o dado está
+guardado. Você gasta memória com o armário, **O(n)**, e em troca cada consulta passa de O(n) para
+**O(1) em média**.
+
+Por que "em média"? Duas chaves podem cair na mesma gaveta. Isso se chama colisão, e aí é preciso olhar
+mais de um item. Com uma boa função de hash as colisões são raras, e em entrevistas a consulta conta
+como O(1). Vale dizer "em média" em voz alta: mostra que você sabe de onde vem o número.
+
+## Set ou hash map?
+
+- **Set** guarda só chaves. Responde "este valor está aqui?". É o `Set` em TypeScript e o `set` em Python.
+- **Hash map** guarda chave e valor. Responde "o que eu sei sobre este valor?". É o `Map` em TypeScript
+  e o `dict` em Python.
+
+Escolha pela pergunta. Se basta sim ou não, use um set. Se você precisa de uma posição, de uma
+contagem ou de uma lista, use um map.
+
+## Os quatro usos
+
+Quase todo problema do padrão é uma destas quatro perguntas. O que muda é **o que você guarda**.
+
+### 1. Está aqui?
+
+Guarde os valores num set. Exemplo: descartar as visitas que vieram de endereços bloqueados.
+
+```ts
+const blockedSet = new Set(blocked);
+const allowed = visits.filter((address) => !blockedSet.has(address));
+```
+
+```py
+blocked_set = set(blocked)
+allowed = [address for address in visits if address not in blocked_set]
+```
+
+Sem o set, cada visita percorreria a lista inteira de bloqueados.
+
+### 2. Quantos?
+
+Guarde valor → quantidade. Exemplo: contar os votos de cada candidato.
+
+```ts
+const votes = new Map<string, number>();
+for (const name of ballots) {
+  votes.set(name, (votes.get(name) ?? 0) + 1);
+}
+```
+
+```py
+votes: dict[str, int] = {}
+for name in ballots:
+    votes[name] = votes.get(name, 0) + 1
+```
+
+Repare no valor padrão `0`: na primeira vez, a chave ainda não existe.
+
+### 3. Onde?
+
+Guarde valor → posição. Exemplo: a última posição em que cada letra aparece num texto.
+
+```ts
+const lastIndex = new Map<string, number>();
+for (let i = 0; i < text.length; i++) {
+  lastIndex.set(text[i], i);
+}
+```
+
+```py
+last_index: dict[str, int] = {}
+for i, letter in enumerate(text):
+    last_index[letter] = i
+```
+
+Como cada escrita substitui a anterior, sobra a última posição. E se você quisesse a primeira?
+
+### 4. De qual grupo?
+
+Guarde chave do grupo → lista de itens. Exemplo: separar nomes pela inicial.
+
+```ts
+const groups = new Map<string, string[]>();
+for (const name of names) {
+  const key = name[0];
+  const group = groups.get(key);
+  if (group) group.push(name);
+  else groups.set(key, [name]);
+}
+```
+
+```py
+groups: dict[str, list[str]] = {}
+for name in names:
+    groups.setdefault(name[0], []).append(name)
+```
+
+A parte difícil é escolher a **chave**: dois itens devem ter a mesma chave exatamente quando pertencem
+ao mesmo grupo.
+
+## Como reconhecer no enunciado
+
+- Fala em repetidos, únicos, frequência, pares ou agrupamento.
+- A entrada **não está ordenada**, e a ordem não ajuda.
+- A força bruta compara todos com todos, e o tamanho da entrada torna O(n²) pesado.
+- Você se pega dizendo "se eu soubesse na hora se já passei por isso...".
+
+## Armadilhas comuns
+
+- **Consultar antes ou depois de guardar?** Se você guarda o item atual e só depois consulta, ele pode
+  encontrar a si mesmo. Decida a ordem de propósito.
+- **Array como chave em TypeScript.** O `Map` compara arrays por referência: dois arrays com o mesmo
+  conteúdo são chaves diferentes. Transforme em texto antes, com um separador (`join(',')`).
+- **Lista como chave em Python.** Dá erro, porque listas são mutáveis. Use uma tupla.
+- **Texto sem separador.** Juntar `1` e `11` dá o mesmo texto que juntar `11` e `1`.
+- **Esquecer o custo da chave.** Montar a chave a partir de um texto de tamanho `k` custa O(k), e isso
+  entra na conta.
+
+## Quando não usar
+
+- **A entrada já está ordenada.** Dois ponteiros ou busca binária costumam resolver sem memória extra.
+- **O problema pergunta por ordem**: o menor, o próximo maior, um intervalo. O hash não guarda ordem.
+- **O enunciado exige espaço O(1).** Pergunte-se se ordenar a entrada é aceitável.
+- **As chaves são poucas e conhecidas**, como 26 letras. Um array de contagem faz o papel do map e é
+  mais simples.
+
+## Antes de começar os problemas
+
+Em cada um, responda antes de escrever código: o que a força bruta procura de novo a cada volta? O que
+vou guardar: presença, quantidade, posição ou grupo? E consulto antes ou depois de guardar?

@@ -108,9 +108,9 @@ Algumas delas:
 ## Estado atual
 
 O app está no ar, e o caminho completo está pronto: resolver, pedir ajuda, submeter, conversar com o tutor e
-revisar. O conteúdo está no começo: hoje há **um problema, o Two Sum**, com enunciado original, sete passos e
-soluções comentadas nas duas linguagens. As telas das trilhas por padrão já existem; o próximo passo é escrever as
-lições e os problemas de cada uma, como Two Pointers, Sliding Window e Binary Search.
+revisar. O conteúdo está no começo: a primeira trilha, **Arrays & Hashing**, tem a lição e cinco problemas, do
+Contains Duplicate ao Top K Frequent Elements, com enunciados originais, sete passos e soluções comentadas nas duas
+linguagens. O próximo passo é escrever as outras trilhas, como Two Pointers, Sliding Window e Binary Search.
 
 O projeto também é o meu laboratório de Python e LLMs, e é desenvolvido com agentes de IA. As regras que eles
 seguem estão no [`AGENTS.md`](AGENTS.md).

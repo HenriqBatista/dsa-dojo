@@ -1,0 +1,13 @@
+{
+  "slug": "valid-anagram",
+  "title": "Valid Anagram",
+  "pattern": "arrays-hashing",
+  "difficulty": "easy",
+  "functionName": { "ts": "isAnagram", "py": "is_anagram" },
+  "signature": {
+    "ts": "isAnagram(s: string, t: string): boolean",
+    "py": "is_anagram(s: str, t: str) -> bool"
+  },
+  "compare": "exact",
+  "order": 2
+}

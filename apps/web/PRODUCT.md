@@ -80,8 +80,8 @@ todos os enunciados são originais.
 
 ## Evidence on Hand
 
-- O conteúdo ainda está no começo: há o Two Sum, em Arrays & Hashing, e nenhuma lição. As trilhas
-  sem conteúdo aparecem na página inicial como "Em preparação".
+- O conteúdo ainda está no começo: só a trilha Arrays & Hashing está pronta, com a lição e cinco
+  problemas. As trilhas sem conteúdo aparecem na página inicial como "Em preparação".
 - Não há usuários, depoimentos, métricas nem resultados. Nenhuma tela pode inventar números de
   alunos, taxas de aprovação, depoimentos ou citações.
 - O conteúdo é sempre original: nada copiado de LeetCode, NeetCode ou outros sites.

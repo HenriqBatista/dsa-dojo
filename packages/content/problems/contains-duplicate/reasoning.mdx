@@ -1,0 +1,93 @@
+<Step title="Entender o problema">
+
+Com outras palavras: existe algum valor que aparece **duas vezes ou mais** na lista?
+
+- **Entra:** uma lista `nums` de números inteiros, em qualquer ordem.
+- **Sai:** um booleano, `true` ou `false`.
+
+Repare no que o problema **não** pede: nem qual valor se repete, nem quantas vezes, nem onde. O que
+isso diz sobre a quantidade de informação que você precisa guardar?
+
+</Step>
+
+<Step title="Exemplos e casos de borda">
+
+Resolva à mão `nums = [7, 3, 9, 3]`, lendo um número por vez e cobrindo os próximos com a mão. Em que
+momento você soube a resposta? O que precisou lembrar para saber?
+
+Agora as bordas:
+
+- **Um elemento só:** `[5]`. Não há com quem repetir: `false`.
+- **Todos iguais:** `[2, 2, 2]`. Dá para responder já no segundo.
+- **Repetidos distantes:** `[1, 2, 3, 4, 1]`. Comparar só os vizinhos não basta.
+- **Sinais opostos:** `[-1, 1]`. São valores diferentes: `false`.
+
+Em qual resposta você pode parar cedo, e em qual precisa ler a lista inteira?
+
+</Step>
+
+<Step title="Força bruta">
+
+A primeira ideia que funciona: comparar **todos os pares**.
+
+Para cada posição `i`, olhe cada posição `j` depois dela. Se os dois valores forem iguais, a resposta é
+`true`. Se nenhum par coincidir, é `false`.
+
+O pior caso é a lista sem repetidos, porque nada interrompe os laços. Com `n = 10⁴`, são cerca de 50
+milhões de comparações. Tempo **O(n²)**, espaço **O(1)**.
+
+Escreva essa versão no editor antes de seguir. Ela já responde certo.
+
+</Step>
+
+<Step title="Gargalo">
+
+Olhe o laço de dentro com um `nums[i]` fixo: ele percorre a lista para responder "este valor aparece em
+outro lugar?".
+
+Na volta seguinte, ele percorre quase os mesmos elementos, sem lembrar nada da volta anterior.
+
+Uma saída é ordenar a lista: os repetidos ficam lado a lado, e uma passada basta. O tempo cai para
+O(n log n). Mas você precisa mesmo da lista toda em ordem só para saber se algo se repete?
+
+</Step>
+
+<Step title="Ideia-chave">
+
+Volte ao exercício de ler um número por vez. Para cada número novo, você só fez uma pergunta: **"já vi
+este antes?"**.
+
+Responder isso em tempo constante é o trabalho de um **set**: ele guarda valores sem repetição e diz
+na hora se um deles está lá.
+
+Não é preciso guardar posição nem contagem, porque a pergunta é de sim ou não.
+
+Ao chegar em um número, o que deve vir primeiro: perguntar ao set ou guardar o número nele? O que
+aconteceria na ordem contrária?
+
+</Step>
+
+<Step title="Otimização">
+
+Uma passada só, perguntando antes de guardar:
+
+1. Crie um set vazio, para os valores já vistos.
+2. Para cada valor da lista:
+   1. Se ele já está no set, a resposta é `true`, e você pode parar.
+   2. Senão, guarde-o no set.
+3. Se a lista acabou sem repetição, a resposta é `false`.
+
+Existe um atalho: colocar a lista inteira num set e comparar os tamanhos. Também é O(n), mas ele
+sempre lê tudo. Em `[2, 2, 2, ...]`, qual das duas versões termina antes?
+
+</Step>
+
+<Step title="Complexidade">
+
+- **Tempo: O(n).** Cada elemento é visitado no máximo uma vez, e cada operação no set custa O(1) em média.
+- **Espaço: O(n).** Sem repetidos, o set termina com todos os elementos.
+
+Compare os três caminhos: O(n²) sem memória extra, O(n log n) ordenando e O(n) com o set. Se a
+entrevista exigisse espaço mínimo e permitisse alterar a lista, qual você escolheria?
+
+</Step>

@@ -1,0 +1,98 @@
+<Step title="Entender o problema">
+
+Com outras palavras: conte quantas vezes cada valor aparece e devolva os `k` valores com as **maiores
+contagens**.
+
+- **Entra:** uma lista `nums` e um número `k`.
+- **Sai:** uma lista com `k` valores diferentes, em qualquer ordem.
+- **Garantia:** não há empate na linha de corte.
+
+A saída tem os valores, e não as contagens. E eles não precisam vir ordenados. Que trabalho essa
+liberdade pode poupar?
+
+</Step>
+
+<Step title="Exemplos e casos de borda">
+
+Resolva à mão `nums = [5, 3, 5, 8, 3, 5]` com `k = 2`. Você deve ter feito duas etapas separadas. Quais?
+
+Agora as bordas:
+
+- **Um elemento só:** `[7]` com `k = 1`.
+- **Todos iguais:** `[2, 2, 2]` com `k = 1`. Só existe um valor diferente.
+- **`k` igual à quantidade de valores diferentes:** todos entram.
+- **Empate entre os que entram:** `[1, 1, 2, 2, 3]` com `k = 2`. O `1` e o `2` têm a mesma contagem, e
+  os dois precisam aparecer.
+
+Uma solução que guarda **um** valor por contagem erra em qual desses casos?
+
+</Step>
+
+<Step title="Força bruta">
+
+A primeira ideia que funciona: contar varrendo e escolher o maior `k` vezes.
+
+Para cada valor diferente, percorra a lista inteira contando as aparições. Depois, repita `k` vezes:
+encontre o valor de maior contagem que ainda não foi escolhido.
+
+Só a contagem já custa **O(n²)** quando quase todos os valores são diferentes. As `k` buscas pelo maior
+custam até O(n · k), que também chega a O(n²).
+
+</Step>
+
+<Step title="Gargalo">
+
+São dois gargalos, um em cada etapa.
+
+**Contar:** a lista é varrida de novo para cada valor. Você já resolveu isso no Valid Anagram: um hash
+map de valor → quantidade conta tudo em uma passada.
+
+**Escolher os maiores:** o caminho natural é ordenar os valores pela contagem e pegar os `k` primeiros.
+Funciona, em O(n log n), e é uma boa resposta para dizer em voz alta.
+
+Mas a ordenação trata a contagem como um número qualquer. Qual é a menor contagem possível para um valor
+da lista? E a maior?
+
+</Step>
+
+<Step title="Ideia-chave">
+
+Uma contagem está sempre entre `1` e `n`, o tamanho da lista. É uma faixa pequena e conhecida.
+
+Quando os números que você quer ordenar cabem numa faixa assim, não é preciso compará-los: eles podem ser
+**posições de um array**. É a ideia do bucket sort, ou ordenação por baldes.
+
+O hash map responde "quantas vezes este valor aparece?". Agora inverta a pergunta: "**quais valores**
+aparecem `c` vezes?".
+
+Se a posição `c` de um array guardasse a resposta dessa pergunta, por qual ponta você começaria a ler
+para encontrar os mais frequentes?
+
+</Step>
+
+<Step title="Otimização">
+
+Contar, distribuir e colher:
+
+1. Conte as aparições num mapa de valor → contagem.
+2. Crie um array de `n + 1` baldes, cada um com uma lista vazia. A posição `c` guarda os valores que
+   aparecem `c` vezes.
+3. Para cada par do mapa, coloque o valor no balde da contagem dele.
+4. Percorra os baldes do último para o primeiro, juntando os valores na resposta.
+5. Pare quando a resposta tiver `k` valores.
+
+Por que `n + 1` baldes, e não `n`? Pense na lista em que todos os elementos são iguais.
+
+</Step>
+
+<Step title="Complexidade">
+
+- **Tempo: O(n).** Contar é uma passada. Distribuir visita cada valor diferente uma vez. Colher percorre
+  `n + 1` baldes e, somando todos eles, no máximo `n` valores.
+- **Espaço: O(n).** O mapa e os baldes crescem com a entrada.
+
+Há um caminho intermediário, com um heap de tamanho `k`: O(n log k) de tempo. Ele ajuda quando os dados
+chegam aos poucos e `k` é pequeno. E aqui aparece um segundo truque, além do hash map: quando a faixa de
+valores é limitada, o **índice do array** faz o papel da ordenação.
+
+</Step>
