@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -32,6 +33,13 @@ class Settings(BaseSettings):
     # de verdade só sai com `.get_secret_value()`, no `get_llm_provider`. Sem a chave, o tutor
     # responde 503 `TUTOR_NOT_CONFIGURED` e o resto da API funciona normalmente.
     anthropic_api_key: SecretStr | None = None
+    # Qual adapter atende o tutor (ADR 0012). Só a chave do provedor escolhido é exigida.
+    llm_provider: Literal["anthropic", "gemini"] = "anthropic"
+    # Gemini (Google AI Studio). Os nomes dos modelos ficam aqui, e não no código, porque os do
+    # plano grátis mudam com frequência: confira em aistudio.google.com.
+    gemini_api_key: SecretStr | None = None
+    gemini_hint_model: str = "gemini-2.5-flash"
+    gemini_review_model: str = "gemini-2.5-pro"
     # Limite de uso do tutor por usuário, em tokens (entrada + saída, revisões incluídas), em
     # janelas móveis de 1 hora e de 24 horas. Passou de um deles, o tutor responde 429.
     tutor_hourly_token_limit: int = 60_000
