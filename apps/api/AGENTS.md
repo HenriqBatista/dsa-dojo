@@ -70,6 +70,16 @@ tests/                  pytest; conftest.py com client, banco de teste e FakePro
   (`claude-sonnet-5-5`) para revisar soluções; no Gemini, `GEMINI_HINT_MODEL` e
   `GEMINI_REVIEW_MODEL`. Use prompt caching no bloco fixo (system + enunciado + raciocínio do
   problema); o Gemini ignora o `cache` e cacheia sozinho.
+- **Gemini: consulte a documentação, nunca a memória.** Antes de mexer no `gemini_provider.py` ou
+  nos `GEMINI_*_MODEL`, consulte o MCP `geminiDocs` (`claude mcp add --transport http geminiDocs
+  https://gemini-api-docs-mcp.dev`, na raiz do repositório). Os nomes de modelos, os parâmetros
+  e o plano grátis mudam com frequência: o `gemini-2.5-flash`, chutado de memória, já não aceitava
+  contas novas, e o `thinking_budget` do Gemini 2.5 dá 400 no Gemini 3, que usa `thinking_level`.
+  - Use só o SDK `google-genai`, nunca o antigo `google-generativeai`.
+  - Use só modelos com plano grátis (confira a página de preços pelo MCP). O custo zero depende
+    de o projeto Google da chave estar **sem billing ativo**.
+  - Antes de trocar um modelo, faça uma chamada real com a chave para confirmar (o `pytest` nunca
+    chama a rede).
 - Rotas em `app/modules/tutor/` (ADR 0011): o web manda o conteúdo do problema no body. O chat
   só grava o par pergunta/resposta (`kind=chat`) e soma a dica no `StreamEnd`; a revisão grava
   com `kind=review` e não conta como dica. O limite soma os tokens de `tutor_messages` em 1 h e
