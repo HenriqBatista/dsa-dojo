@@ -123,6 +123,20 @@ describe('helpers ListNode e TreeNode em Python', () => {
     expect(results[0]).toMatchObject({ status: 'error', error: { message: 'ValueError: A lista tem um ciclo' } });
   });
 
+  it('alterar as classes numa execução não afeta a seguinte', () => {
+    const broken =
+      'def broken(self, *args):\n    raise RuntimeError("quebrado")\nListNode.__init__ = broken\nListNode.__lt__ = lambda a, b: a.val < b.val\ndef f(head):\n    return head\n';
+    const first = run(broken, 'f', [{ input: [[1]], expected: [1] }], listIo);
+    expect(first.results[0]?.error?.message).toContain('quebrado');
+
+    const code = 'def f(head):\n    return ListNode(1) < ListNode(2)\n';
+    const second = run(code, 'f', [{ input: [[1]], expected: [1] }], listIo);
+    expect(second.results[0]?.error?.message).toContain('TypeError');
+
+    const third = run('def f(head):\n    return head\n', 'f', [{ input: [[1]], expected: [1] }], listIo);
+    expect(third.results[0]?.status).toBe('pass');
+  });
+
   it('sem io, a entrada continua JSON puro', () => {
     const { results } = run('def f(xs):\n    return xs\n', 'f', [{ input: [[1, 2]], expected: [1, 2] }]);
     expect(results[0]?.status).toBe('pass');

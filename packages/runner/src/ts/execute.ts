@@ -88,13 +88,15 @@ export function loadFunction(code: string, functionName: string): LoadResult {
   };
   try {
     // ListNode e TreeNode entram como parâmetros, como o console: o código do usuário os usa sem import.
+    // O código fica numa função interna, para poder declarar a própria `class ListNode` sem conflitar com
+    // o parâmetro. Ele começa na mesma linha do wrapper, para não deslocar as linhas dos erros.
     const module = new Function(
       'exports',
       'require',
       'console',
       'ListNode',
       'TreeNode',
-      `${code}\n//# sourceURL=${SOURCE_URL}`,
+      `(function () {${code}\n})();\n//# sourceURL=${SOURCE_URL}`,
     );
     module(exports, require, sink.console, ListNode, TreeNode);
   } catch (e) {

@@ -124,7 +124,10 @@ export function decodeArgs(args: unknown[], io: IoSpec | undefined): unknown[] {
   });
 }
 
-/** Converte o retorno da função para a forma serializada dos testes. */
+/**
+ * Converte o retorno da função para a forma serializada dos testes. `undefined` passa direto: é uma
+ * função sem `return`, e virar [] faria o caso passar quando o esperado é vazio.
+ */
 export function encodeResult(value: unknown, io: IoSpec | undefined): unknown {
-  return io?.returns ? encoders[io.returns](value) : value;
+  return io?.returns && value !== undefined ? encoders[io.returns](value) : value;
 }

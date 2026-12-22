@@ -91,6 +91,11 @@ describe('decodeArgs e encodeResult', () => {
     expect(encodeResult([1], undefined)).toEqual([1]);
   });
 
+  it('undefined (função sem return) não vira [], mas null vira', () => {
+    expect(encodeResult(undefined, io)).toBeUndefined();
+    expect(encodeResult(null, io)).toEqual([]);
+  });
+
   it('retorno JSON puro quando returns é null', () => {
     expect(encodeResult(3, { params: ['TreeNode'], returns: null })).toBe(3);
   });

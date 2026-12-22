@@ -136,6 +136,31 @@ describe('helpers ListNode e TreeNode', () => {
     expect(results[0]).toMatchObject({ status: 'pass', got: [4, 7, 2, null, null, 3, 1] });
   });
 
+  it('o usuário pode declarar a própria class ListNode, e a linha do erro continua certa', () => {
+    const source = `class ListNode {
+  constructor(public val: number, public next: ListNode | null = null) {}
+}
+const TreeNode = null;
+export function f(n: number): ListNode | null {
+  if (n < 0) throw new RangeError('negativo');
+  return new ListNode(n);
+}`;
+    const cases: TestCase[] = [
+      { input: [1], expected: [1] },
+      { input: [-1], expected: [] },
+    ];
+    const { loaded, results } = run(source, 'f', cases, 'exact', { params: [null], returns: 'ListNode' });
+    expect(loaded.ok).toBe(true);
+    expect(results[0]?.status).toBe('pass');
+    expect(results[1]).toMatchObject({ status: 'error', error: { message: 'RangeError: negativo', line: 6 } });
+  });
+
+  it('função sem return falha mesmo quando o esperado é vazio', () => {
+    const source = 'export function f(head: ListNode | null) {}';
+    const { results } = run(source, 'f', [{ input: [[]], expected: [] }], 'exact', listIo);
+    expect(results[0]?.status).toBe('fail');
+  });
+
   it('retornar uma lista com ciclo vira erro, sem travar', () => {
     const source = 'export function loop(head: ListNode | null) { if (head) head.next = head; return head; }';
     const { results } = run(source, 'loop', [{ input: [[1]], expected: [1] }], 'exact', listIo);

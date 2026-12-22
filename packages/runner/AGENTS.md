@@ -60,7 +60,9 @@ scripts/copy-pyodide.mjs  copia o Pyodide e o Worker para apps/web/public/pyodid
 O `RunRequest.io` (vindo do `meta.io`, ADR 0013) diz quais argumentos e qual retorno converter. Antes
 de cada caso, os arrays viram nós novos; depois, o retorno volta a array, e a comparação e o diff
 seguem iguais. As classes chegam ao código do usuário sem import: no TS, como parâmetros do
-`new Function`; no Python, no namespace do `load`. Um retorno com ciclo vira `status: 'error'`.
+`new Function` (o código roda numa função interna e pode declarar a própria `class ListNode`); no
+Python, no namespace do `load`, que recria as classes a cada execução. Um retorno com ciclo vira
+`status: 'error'`, e um `undefined` (função sem `return`) não vira `[]`.
 Mudou o formato? Mude `nodes.ts` e `py/helpers.ts` juntos, com testes nas duas linguagens.
 
 O runner devolve todos os casos, com `hidden` marcado. Quem decide o que mostrar dos casos ocultos
