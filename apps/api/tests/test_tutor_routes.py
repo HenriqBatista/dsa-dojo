@@ -107,7 +107,8 @@ def test_requires_login(client: TestClient) -> None:
 
 
 def test_without_api_key_returns_503(auth_client: TestClient, settings: Settings) -> None:
-    _use_settings(settings, anthropic_api_key=None)
+    # O provedor fica explícito: o `Settings` lê o `.env`, que pode ter `LLM_PROVIDER=gemini`.
+    _use_settings(settings, llm_provider="anthropic", anthropic_api_key=None)
 
     resp = auth_client.post("/tutor/chat", json=_chat())
 

@@ -1,7 +1,8 @@
 """Tipos que circulam entre o tutor e qualquer provedor de LLM.
 
-Estes tipos são **nossos**, não do SDK da Anthropic. O tutor só conhece eles, e cada adapter
-(`anthropic_provider.py`, `fake_provider.py`) traduz para o formato do seu provedor. Assim trocar
+Estes tipos são **nossos**, não de nenhum SDK. O tutor só conhece eles, e cada adapter
+(`anthropic_provider.py`, `gemini_provider.py`, `fake_provider.py`) traduz para o formato do seu
+provedor. Assim trocar
 de provedor não mexe no tutor (ports & adapters, ver `docs/guias/llm-e-tutor.md`).
 
 Este arquivo já está pronto: só tem dados, sem lógica para implementar.
@@ -12,7 +13,8 @@ from enum import StrEnum
 from typing import Literal
 
 Role = Literal["user", "assistant"]
-"""Quem falou. O `system` não é um role de mensagem: na Claude API ele vai num campo separado."""
+"""Quem falou. O `system` não é um role de mensagem: na Claude API ele vai num campo separado
+(`system`), e no Gemini também (`system_instruction`). O Gemini chama o `assistant` de `model`."""
 
 
 @dataclass(frozen=True)
@@ -34,6 +36,9 @@ class SystemBlock:
     O system é uma lista de blocos, e não uma string, por causa do **prompt caching**: com
     `cache=True` o adapter marca um *breakpoint* (`cache_control`) no fim do bloco, e a API guarda
     todo o prefixo até ali. Na próxima chamada, se o prefixo for idêntico byte a byte, é cache hit.
+
+    O Gemini não tem breakpoint: ele cacheia prefixos repetidos sozinho (*cache implícito*), e o
+    adapter dele ignora o `cache`.
     """
 
     text: str
@@ -41,11 +46,16 @@ class SystemBlock:
 
 
 class Model(StrEnum):
-    """Modelos usados, por tarefa (*model routing*, ADR 0004)."""
+    """A tarefa, e não o nome do modelo (*model routing*, ADRs 0004 e 0012).
 
-    HINT = "claude-haiku-5-5"
+    Cada adapter traduz a tarefa para um modelo do seu provedor: na Anthropic, `ANTHROPIC_MODELS`
+    (`HINT` → Haiku, `REVIEW` → Sonnet); no Gemini, os nomes vêm do `Settings`. Assim o tutor
+    escolhe "dica" ou "revisão" sem saber qual provedor está atrás.
+    """
+
+    HINT = "hint"
     """Dicas: barato e rápido, a latência importa mais que a profundidade."""
-    REVIEW = "claude-sonnet-5-5"
+    REVIEW = "review"
     """Revisão da solução: mais forte, roda poucas vezes."""
 
 
@@ -56,9 +66,11 @@ class Usage:
     - `input_tokens`: entrada que **não** veio do cache (preço cheio).
     - `cache_write_tokens`: entrada gravada no cache nesta chamada (1,25× o preço da entrada).
     - `cache_read_tokens`: entrada lida do cache (0,1× no Haiku 5.5).
-    - `output_tokens`: a resposta gerada (o token mais caro).
+    - `output_tokens`: a resposta gerada (o token mais caro). No Gemini, inclui os tokens de
+      raciocínio (*thinking*), que também são cobrados como saída.
 
-    A entrada total é a soma das três primeiras.
+    A entrada total é a soma das três primeiras. Os preços acima são os da Anthropic; o Gemini só
+    informa a leitura do cache (`cache_write_tokens` fica 0).
     """
 
     input_tokens: int

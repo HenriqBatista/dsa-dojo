@@ -37,6 +37,12 @@ DEFAULT_STOP_REASON = "end_turn"
 STREAM_PARSE_ERRORS: tuple[type[Exception], ...] = (AssertionError, RuntimeError, TypeError)
 """Exceções que o `MessageStream` do SDK levanta quando o SSE vem incompleto ou fora de ordem."""
 
+ANTHROPIC_MODELS: dict[Model, str] = {
+    Model.HINT: "claude-haiku-5-5",
+    Model.REVIEW: "claude-sonnet-5-5",
+}
+"""A tarefa (`Model`) vira o modelo da Claude API (ADR 0012): Haiku nas dicas, Sonnet na revisão."""
+
 
 class CacheControlParam(TypedDict):
     type: Literal["ephemeral"]
@@ -73,7 +79,7 @@ def to_anthropic_params(
     """Traduz uma chamada do `LLMProvider` para os parâmetros da Claude API.
 
     Regras:
-    - `model` vira a string do modelo (`Model.HINT` → `"claude-haiku-5-5"`).
+    - `model` vira a string do modelo pelo `ANTHROPIC_MODELS` (`Model.HINT` → `"claude-haiku-5-5"`).
     - Cada `SystemBlock` vira `{"type": "text", "text": ...}`, na mesma ordem. Só os blocos com
       `cache=True` ganham `"cache_control": {"type": "ephemeral"}`: esse é o *breakpoint* do prompt
       caching. A API permite até 4 por chamada.
@@ -94,9 +100,9 @@ def to_anthropic_params(
         {"role": message.role, "content": message.content} for message in messages
     ]
 
-    # `Model` é um StrEnum: `.value` é a string que a API espera ("claude-haiku-5-5").
+    # `Model` diz a tarefa ("hint"); o dicionário traduz para o modelo da API ("claude-haiku-5-5").
     return {
-        "model": model.value,
+        "model": ANTHROPIC_MODELS[model],
         "max_tokens": max_tokens,
         "system": system_params,
         "messages": message_params,

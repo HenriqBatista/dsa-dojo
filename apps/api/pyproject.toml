@@ -9,6 +9,7 @@ dependencies = [
     "anthropic>=2.23.0",
     "authlib>=1.9.11",
     "fastapi[standard]>=0.165.2",
+    "google-genai>=3.12.0",
     "itsdangerous>=2.2.0",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",

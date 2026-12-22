@@ -1,6 +1,6 @@
 # 0004. Tutor com Claude por trás de um LLMProvider mínimo
 
-- **Status:** aceita; a assinatura da interface foi substituída por [0010](0010-llm-provider-devolve-uso.md)
+- **Status:** aceita; a assinatura da interface foi substituída por [0010](0010-llm-provider-devolve-uso.md), e "só o adapter da Anthropic", por [0012](0012-gemini-como-segundo-provedor.md)
 - **Data:** 2026-12-07
 
 ## Contexto

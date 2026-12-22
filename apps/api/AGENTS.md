@@ -1,7 +1,7 @@
 # API (apps/api)
 
 Python 3.12 + **FastAPI**, gerenciado com **uv**. Banco Postgres com **SQLModel** + **Alembic** (a partir
-da F2). Tutor de IA com o SDK oficial `anthropic` por trás de um `LLMProvider` (F3).
+da F2). Tutor de IA com os SDKs oficiais `anthropic` e `google-genai` por trás de um `LLMProvider` (F3).
 As regras gerais (idioma, nomes, tutor, segredos) estão no `AGENTS.md` da raiz e valem aqui.
 
 ## Organização
@@ -16,7 +16,7 @@ app/
   modules/<area>/       router.py, service.py, repository.py, schemas.py
                         (auth, progress, submissions, review, tutor)
   llm/                  types.py, provider.py (Protocol), anthropic_provider.py,
-                        fake_provider.py, dependencies.py                               (F3)
+                        gemini_provider.py, fake_provider.py, dependencies.py           (F3)
   tutor/                prompts.py, context.py, service.py                              (F3)
 tests/                  pytest; conftest.py com client, banco de teste e FakeProvider
 ```
@@ -63,9 +63,13 @@ tests/                  pytest; conftest.py com client, banco de teste e FakePro
   `cache=True` marca o breakpoint do prompt caching. Os tipos ficam em `app/llm/types.py`.
 - Os conceitos (tokens, streaming, prompt caching, ports & adapters) estão explicados em
   [`docs/guias/llm-e-tutor.md`](../../docs/guias/llm-e-tutor.md).
-- Só existe o adapter da Anthropic, mais um `FakeProvider` para os testes.
-- Modelos: Haiku 5.5 (`claude-haiku-5-5`) para dicas, Sonnet 5.5 (`claude-sonnet-5-5`) para revisar soluções.
-  Use prompt caching no bloco fixo (system + enunciado + raciocínio do problema).
+- Dois adapters, Anthropic e Gemini, escolhidos por `LLM_PROVIDER` (ADR 0012), mais um
+  `FakeProvider` para os testes. Só a chave do provedor escolhido é exigida.
+- `Model` é a **tarefa** (`HINT`, `REVIEW`), e não o nome do modelo: cada adapter traduz. Na
+  Anthropic (`ANTHROPIC_MODELS`), Haiku 5.5 (`claude-haiku-5-5`) para dicas e Sonnet 5.5
+  (`claude-sonnet-5-5`) para revisar soluções; no Gemini, `GEMINI_HINT_MODEL` e
+  `GEMINI_REVIEW_MODEL`. Use prompt caching no bloco fixo (system + enunciado + raciocínio do
+  problema); o Gemini ignora o `cache` e cacheia sozinho.
 - Rotas em `app/modules/tutor/` (ADR 0011): o web manda o conteúdo do problema no body. O chat
   só grava o par pergunta/resposta (`kind=chat`) e soma a dica no `StreamEnd`; a revisão grava
   com `kind=review` e não conta como dica. O limite soma os tokens de `tutor_messages` em 1 h e

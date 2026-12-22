@@ -24,6 +24,7 @@ Ordem sugerida: leia as seções 1 a 5, abra os testes (`apps/api/tests/test_llm
  llm/provider.py  ◄── port (Protocol)
      │
      ├── llm/anthropic_provider.py   adapter real  ──HTTPS──►  Claude API
+     ├── llm/gemini_provider.py      adapter real  ──HTTPS──►  Gemini API (LLM_PROVIDER=gemini)
      └── llm/fake_provider.py        adapter dos testes (sem rede)
      │
      ▼
@@ -147,6 +148,17 @@ exatamente isso.
 **No código:** `SystemBlock(text, cache=True)` em `types.py`, `build_system` em `context.py` e
 `to_anthropic_params` em `anthropic_provider.py`, que transforma `cache=True` em `cache_control`.
 
+**E no Gemini?** Não há breakpoint: o Gemini faz **cache implícito**, guardando sozinho os
+prefixos que se repetem. O `gemini_provider.py` ignora o `cache=True` e junta os blocos do system
+numa string só (`system_instruction`), na mesma ordem. A regra "o estável primeiro, o que muda
+por último" continua valendo, porque é ela que deixa o prefixo idêntico. A diferença é que não dá
+para *forçar* o cache: o `usage_metadata.cached_content_token_count` diz se ele aconteceu.
+
+Outra diferença é o **raciocínio (thinking)**. Os modelos Flash do Gemini pensam antes de
+responder, e esses tokens saem do mesmo `max_output_tokens` da resposta: uma dica com teto baixo
+poderia gastar tudo pensando e chegar cortada. Por isso a dica roda com `thinking_budget=0`, e os
+tokens de raciocínio somam no `output_tokens` do `Usage`, porque também contam no limite de uso.
+
 ---
 
 ## 5. Arquitetura: ports & adapters
@@ -155,7 +167,10 @@ exatamente isso.
   **port**, a interface do que precisa, e cada sistema externo entra por um **adapter** que a
   implementa.
 - **Dependency inversion** (o "D" do SOLID): o tutor depende da abstração (`LLMProvider`), não do
-  SDK. Trocar a Anthropic por outro provedor é escrever outro adapter, sem tocar no tutor.
+  SDK. Trocar a Anthropic por outro provedor é escrever outro adapter, sem tocar no tutor. Foi
+  o que aconteceu com o Gemini (ADR 0012): um arquivo novo, `gemini_provider.py`, e uma linha no
+  `dependencies.py` que escolhe o adapter por `LLM_PROVIDER`. Para isso, o `Model` diz a
+  **tarefa** (`HINT`, `REVIEW`), e cada adapter traduz para o modelo do seu provedor.
 - **`typing.Protocol`** dá **structural typing**: uma classe satisfaz o protocolo se tiver os
   métodos certos, sem herdar de nada. É *duck typing* ("se anda como um pato...") verificado pelo
   type checker. Em Java ou C# isso seria uma `interface` explícita.
@@ -171,9 +186,11 @@ exatamente isso.
   troca por `app.dependency_overrides[get_llm_provider] = lambda: FakeProvider([...])`, o mesmo
   truque que o `conftest.py` já usa com o `FakeGitHubOAuth`.
 - **Anti-corruption layer**: o adapter também traduz os erros. As exceções do SDK
-  (`anthropic.APIError`) viram `LLMError`, e o tutor nunca vê um tipo do SDK.
+  (`anthropic.APIError`, `google.genai.errors.APIError`) viram `LLMError`, e o tutor nunca vê um
+  tipo do SDK.
 
-**No código:** `provider.py` (a port), `anthropic_provider.py` e `fake_provider.py` (os adapters)
+**No código:** `provider.py` (a port), `anthropic_provider.py`, `gemini_provider.py` e
+`fake_provider.py` (os adapters)
 e `dependencies.py` (a injeção).
 
 ---

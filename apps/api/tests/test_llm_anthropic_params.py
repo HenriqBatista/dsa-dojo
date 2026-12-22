@@ -11,6 +11,12 @@ def test_model_and_max_tokens() -> None:
     assert params["max_tokens"] == 1024
 
 
+def test_review_uses_sonnet() -> None:
+    params = to_anthropic_params([Message("user", "oi")], [], Model.REVIEW, 1024)
+
+    assert params["model"] == "claude-sonnet-5-5"
+
+
 def test_cache_control_only_on_marked_blocks() -> None:
     system = [
         SystemBlock("prompt fixo", cache=True),

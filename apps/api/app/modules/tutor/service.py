@@ -78,8 +78,9 @@ def check_limit(session: Session, user_id: int, settings: Settings, now: datetim
 def to_history(messages: Sequence[TutorMessage]) -> list[Message]:
     """Converte as linhas do banco em `Message`, começando sempre por uma do usuário.
 
-    A Claude API exige que a conversa comece com `user`. Ao cortar o histórico nas últimas N
-    mensagens, a primeira pode ser uma resposta (`assistant`) cuja pergunta ficou de fora; ela sai.
+    As APIs (Claude e Gemini) exigem que a conversa comece com `user`. Ao cortar o histórico nas
+    últimas N mensagens, a primeira pode ser uma resposta (`assistant`) cuja pergunta ficou de
+    fora; ela sai.
     """
     history = [Message(m.role.value, m.content) for m in messages]
     while history and history[0].role != "user":

@@ -11,18 +11,20 @@ from app.config import Settings
 from app.errors import DomainError
 from app.llm.anthropic_provider import AnthropicProvider
 from app.llm.dependencies import TUTOR_NOT_CONFIGURED, get_llm_provider
+from app.llm.gemini_provider import GeminiProvider
 from app.llm.provider import LLMError
 from app.llm.types import Message, Model, TextDelta
 
 MESSAGES = [Message("user", "oi")]
 
 
-# --- Chave da API ---------------------------------------------------------------------------
+# --- Provedor e chave da API ----------------------------------------------------------------
+# O `Settings` também lê o `.env`, então os testes passam o provedor e as chaves explicitamente.
 
 
 @pytest.mark.parametrize("key", [None, SecretStr(""), SecretStr("   ")])
 def test_missing_key_raises_tutor_not_configured(key: SecretStr | None) -> None:
-    settings = Settings(anthropic_api_key=key)
+    settings = Settings(llm_provider="anthropic", anthropic_api_key=key)
 
     with pytest.raises(DomainError) as info:
         get_llm_provider(settings)
@@ -32,15 +34,50 @@ def test_missing_key_raises_tutor_not_configured(key: SecretStr | None) -> None:
 
 
 def test_key_builds_the_anthropic_provider() -> None:
-    settings = Settings(anthropic_api_key=SecretStr("sk-ant-teste"))
+    settings = Settings(llm_provider="anthropic", anthropic_api_key=SecretStr("sk-ant-teste"))
 
     assert isinstance(get_llm_provider(settings), AnthropicProvider)
 
 
-def test_key_is_hidden_in_repr() -> None:
-    settings = Settings(anthropic_api_key=SecretStr("sk-ant-segredo"))
+def test_anthropic_is_the_default_provider() -> None:
+    assert Settings.model_fields["llm_provider"].default == "anthropic"
+
+
+@pytest.mark.parametrize("key", [None, SecretStr(""), SecretStr("   ")])
+def test_gemini_without_its_key_raises_tutor_not_configured(key: SecretStr | None) -> None:
+    # A chave da Anthropic não serve: só a do provedor escolhido conta.
+    settings = Settings(
+        llm_provider="gemini", gemini_api_key=key, anthropic_api_key=SecretStr("sk-ant-teste")
+    )
+
+    with pytest.raises(DomainError) as info:
+        get_llm_provider(settings)
+
+    assert info.value.code == TUTOR_NOT_CONFIGURED
+    assert "GEMINI_API_KEY" in info.value.message
+
+
+def test_gemini_key_builds_the_gemini_provider() -> None:
+    settings = Settings(
+        llm_provider="gemini",
+        gemini_api_key=SecretStr("gemini-teste"),
+        gemini_hint_model="modelo-dica",
+        gemini_review_model="modelo-revisao",
+    )
+
+    provider = get_llm_provider(settings)
+
+    assert isinstance(provider, GeminiProvider)
+    assert provider._models == {Model.HINT: "modelo-dica", Model.REVIEW: "modelo-revisao"}
+
+
+def test_keys_are_hidden_in_repr() -> None:
+    settings = Settings(
+        anthropic_api_key=SecretStr("sk-ant-segredo"), gemini_api_key=SecretStr("gemini-segredo")
+    )
 
     assert "sk-ant-segredo" not in repr(settings)
+    assert "gemini-segredo" not in repr(settings)
 
 
 # --- Falhas no stream -----------------------------------------------------------------------

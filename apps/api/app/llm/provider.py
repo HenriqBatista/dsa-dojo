@@ -1,11 +1,11 @@
 """A interface (port) que o tutor usa para falar com um LLM.
 
 `LLMProvider` é um `typing.Protocol`: *structural typing*. Uma classe não precisa herdar dele; basta
-ter os mesmos métodos com as mesmas assinaturas para o type checker aceitar. O `AnthropicProvider`
-e o `FakeProvider` são dois adapters dessa mesma port.
+ter os mesmos métodos com as mesmas assinaturas para o type checker aceitar. O `AnthropicProvider`,
+o `GeminiProvider` e o `FakeProvider` são adapters dessa mesma port.
 
-A interface é mínima de propósito (ADR 0004 e 0010): sem tool use, sem visão, sem vários
-provedores. Cresce quando houver necessidade.
+A interface é mínima de propósito (ADRs 0004, 0010 e 0012): sem tool use e sem visão. Cresce
+quando houver necessidade.
 """
 
 from collections.abc import Iterator, Sequence
@@ -15,7 +15,7 @@ from app.llm.types import Completion, Message, Model, StreamEvent, SystemBlock
 
 
 class LLMError(Exception):
-    """Falha ao falar com o provedor (rede, chave inválida, rate limit da Anthropic, 5xx...).
+    """Falha ao falar com o provedor (rede, chave inválida, rate limit do provedor, 5xx...).
 
     O adapter captura as exceções do SDK e relança como `LLMError`, para o tutor não depender do
     SDK. Na #16, o módulo `modules/tutor` traduz para um `DomainError` (de `app/errors.py`) com

@@ -66,7 +66,10 @@ revisão em 21/12/2026.
   pedido do Henrique, com os mesmos comentários didáticos.
 - ✅ **`POST /tutor/chat` (SSE) e `POST /tutor/review`**, com mensagens em `tutor_messages`,
   dicas no progresso e limite de uso por tokens em 1 h e 24 h (429 `TUTOR_LIMIT_REACHED`).
-- ⬜ **Gaveta do tutor** no web (Ctrl+I), em streaming. Sem a `ANTHROPIC_API_KEY`, a API responde
+- ✅ **Adapter do Gemini** (#50, ADR 0012), implementado pelo agente a pedido do Henrique, com os
+  mesmos comentários didáticos. `LLM_PROVIDER=gemini` usa a chave grátis do Google AI Studio
+  enquanto a `ANTHROPIC_API_KEY` não vem.
+- ⬜ **Gaveta do tutor** no web (Ctrl+I), em streaming. Sem a chave do provedor, a API responde
   503 `TUTOR_NOT_CONFIGURED`: a gaveta mostra "tutor indisponível" em vez de um erro genérico.
 
 ## Fase 4: Conteúdo

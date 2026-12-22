@@ -1,6 +1,6 @@
 # 0010. `LLMProvider` devolve uso de tokens e eventos de stream
 
-- **Status:** aceita
+- **Status:** aceita; "um adapter só" e o `Model` com os nomes dos modelos foram substituídos por [0012](0012-gemini-como-segundo-provedor.md)
 - **Data:** 2026-12-21
 
 ## Contexto
