@@ -205,6 +205,7 @@ export function ProblemScreen({ problem, statement, statementSource, steps }: Pr
                 onRun={runVisible}
                 onSubmit={submit}
                 onToggleTutor={toggleTutor}
+                helpers={problem.meta.helpers}
               />
             </div>
             <TestPanel

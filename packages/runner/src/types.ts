@@ -3,6 +3,18 @@ export type Lang = 'ts' | 'py';
 /** Como comparar o retorno do usuário com o esperado. */
 export type CompareMode = 'exact' | 'unordered' | 'float';
 
+/** Classes auxiliares que o código do usuário recebe prontas. */
+export type HelperName = 'ListNode' | 'TreeNode';
+
+/**
+ * Quais argumentos e qual retorno são `ListNode`/`TreeNode`. Nos testes eles ficam serializados em
+ * array; o runner converte na entrada e na saída. `null` = JSON puro, sem conversão.
+ */
+export interface IoSpec {
+  params: (HelperName | null)[];
+  returns: HelperName | null;
+}
+
 export interface TestCase {
   /** Argumentos posicionais da função, em JSON. */
   input: unknown[];
@@ -20,6 +32,8 @@ export interface RunRequest {
   functionName: string;
   cases: TestCase[];
   compare: CompareMode;
+  /** Conversão de lista ligada e árvore (`meta.io`). Sem ele, nada é convertido. */
+  io?: IoSpec;
 }
 
 /** Erro de compilação ou de execução. `line` é a linha no código do usuário (1-based). */

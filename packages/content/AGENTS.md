@@ -8,7 +8,7 @@ não só mostrar a resposta. As regras gerais (enunciados originais, idioma) est
 ```
 tracks/<pattern>/lesson.mdx          lição teórica do padrão
 problems/<slug>/
-  meta.json                          slug, title, pattern, difficulty, functionName, signature, compare, helpers, order
+  meta.json                          slug, title, pattern, difficulty, functionName, signature, compare, helpers, io, order
   statement.mdx                      enunciado, exemplos e restrições
   reasoning.mdx                      raciocínio guiado em passos <Step>
   tests.json                         casos [{ input: [...args], expected, hidden? }]
@@ -51,5 +51,20 @@ em `src/schema.ts`. Para criar um padrão novo, acrescente-o lá.
 ## Comparação de resultados
 
 `compare` em `meta.json`: `exact` (padrão), `unordered` (a ordem dos itens não importa, em qualquer
-nível) ou `float` (tolerância de 1e-6). Problemas com lista ligada ou árvore declaram `helpers`
-(`ListNode`, `TreeNode`), e os testes usam a forma serializada em array.
+nível) ou `float` (tolerância de 1e-6).
+
+## Lista ligada e árvore
+
+Problemas com `ListNode` ou `TreeNode` declaram `helpers` e `io` no `meta.json` (ADR 0013), e os
+testes usam a forma serializada em array:
+
+```json
+"helpers": ["ListNode"],
+"io": { "params": ["ListNode", null], "returns": "ListNode" }
+```
+
+- `io.params` segue a ordem do `input`; `null` é JSON puro (o `n` de `removeNth(head, n)`).
+- Lista: `[1, 2, 3]` é `1 → 2 → 3`. Árvore: level-order com `null` nos buracos,
+  `[3, 9, 20, null, null, 15, 7]`, sem os `null` do fim no `expected`. Nas duas, `[]` é `null`.
+- As soluções e os starters usam `ListNode`/`TreeNode` **sem import** (`ListNode(val, next)`,
+  `TreeNode(val, left, right)`), nas duas linguagens.

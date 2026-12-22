@@ -42,7 +42,7 @@ self.onmessage = (event) => {
   const { id } = message;
   try {
     if (!harness) throw new Error('O Python ainda não foi carregado');
-    const loaded = harness.load(message.code, message.functionName);
+    const loaded = harness.load(message.code, message.functionName, message.io);
     send({ type: 'loaded', id, raw: loaded });
     if (!JSON.parse(loaded).ok) return;
     message.inputs.forEach((input, index) => {

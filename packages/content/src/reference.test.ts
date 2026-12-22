@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { IoSpec } from '@dsa-dojo/runner';
 import { afterAll, describe, expect, it } from 'vitest';
 import { checkResults, describeFailure, runPyReference, runTsReference } from './reference';
 import { type TestCase, testsSchema } from './schema';
@@ -74,5 +75,51 @@ describe('solução errada', () => {
   it('falha com mensagem clara se a função não existe', async () => {
     await expect(runTsReference(dir, 'triple', cases)).rejects.toThrow('não exporta a função triple');
     expect(() => runPyReference(dir, 'triple', cases)).toThrow('a função triple não existe');
+  });
+});
+
+describe('solução com ListNode', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsa-dojo-ref-list-'));
+  writeFileSync(
+    join(dir, 'solution.ts'),
+    [
+      'export function reverseList(head: ListNode | null, k: number): ListNode | null {',
+      '  let prev: ListNode | null = null;',
+      '  while (head) {',
+      '    const next = head.next;',
+      '    head.next = prev;',
+      '    prev = head;',
+      '    head = next;',
+      '  }',
+      '  return k < 0 ? new ListNode(k, prev) : prev;',
+      '}',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(dir, 'solution.py'),
+    [
+      'def reverse_list(head: "ListNode | None", k: int) -> "ListNode | None":',
+      '    prev = None',
+      '    while head:',
+      '        head.next, prev, head = prev, head, head.next',
+      '    return ListNode(k, prev) if k < 0 else prev',
+      '',
+    ].join('\n'),
+  );
+  const io: IoSpec = { params: ['ListNode', null], returns: 'ListNode' };
+  const cases: TestCase[] = [
+    { input: [[1, 2, 3], 0], expected: [3, 2, 1] },
+    { input: [[], 0], expected: [] },
+    { input: [[5], -1], expected: [-1, 5] },
+  ];
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  it('converte entrada e saída em TS', async () => {
+    expect(checkResults(await runTsReference(dir, 'reverseList', cases, io), cases, 'exact')).toEqual([]);
+  });
+
+  it('converte entrada e saída em Python', () => {
+    expect(checkResults(runPyReference(dir, 'reverse_list', cases, io), cases, 'exact')).toEqual([]);
   });
 });

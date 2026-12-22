@@ -3,7 +3,16 @@
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { type CompareMode, compare } from '@dsa-dojo/runner';
+import {
+  type CompareMode,
+  compare,
+  decodeArgs,
+  encodeResult,
+  HELPERS_PY,
+  type IoSpec,
+  ListNode,
+  TreeNode,
+} from '@dsa-dojo/runner';
 import type { TestCase } from './schema';
 
 export type CaseResult = { got: unknown } | { error: string };
@@ -22,14 +31,22 @@ function errorMessage(e: unknown): string {
   return e instanceof Error ? `${e.name}: ${e.message}` : String(e);
 }
 
-export async function runTsReference(dir: string, functionName: string, cases: TestCase[]): Promise<CaseResult[]> {
+export async function runTsReference(
+  dir: string,
+  functionName: string,
+  cases: TestCase[],
+  io?: IoSpec,
+): Promise<CaseResult[]> {
+  // A solução usa ListNode e TreeNode sem import, como no editor: ficam globais antes de carregá-la.
+  Object.assign(globalThis, { ListNode, TreeNode });
   const mod: Record<string, unknown> = await import(pathToFileURL(join(dir, 'solution.ts')).href);
   const fn = mod[functionName];
   if (typeof fn !== 'function') throw new Error(`solution.ts não exporta a função ${functionName}`);
   return cases.map((c) => {
     try {
       // Clona a entrada: uma solução que altere o array não contamina os outros casos.
-      return { got: fn(...structuredClone(c.input)) };
+      // Com io, os arrays viram nós e o retorno volta a array, como no runner.
+      return { got: encodeResult(fn(...decodeArgs(structuredClone(c.input), io)), io) };
     } catch (e) {
       return { error: errorMessage(e) };
     }
@@ -40,8 +57,15 @@ function pythonCommand(): string {
   return process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
 }
 
-export function runPyReference(dir: string, functionName: string, cases: TestCase[]): CaseResult[] {
-  const input = JSON.stringify({ path: join(dir, 'solution.py'), functionName, cases });
+export function runPyReference(dir: string, functionName: string, cases: TestCase[], io?: IoSpec): CaseResult[] {
+  // Os helpers em Python são os mesmos do runner (HELPERS_PY), mandados junto com os casos.
+  const input = JSON.stringify({
+    path: join(dir, 'solution.py'),
+    functionName,
+    cases,
+    helpers: HELPERS_PY,
+    io: io ?? null,
+  });
   let stdout: string;
   try {
     stdout = execFileSync(pythonCommand(), [harness], {

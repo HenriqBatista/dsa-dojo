@@ -1,7 +1,8 @@
 // Núcleo da execução de JS já transpilado. Roda dentro do Worker (e nos testes, em Node);
 // nunca deve ser chamado na thread principal da página com código do usuário.
+import { decodeArgs, encodeResult, ListNode, TreeNode } from '../helpers/nodes';
 import { judgeCase } from '../judge';
-import type { CaseResult, CompareMode, LogLevel, LogLine, RunError, TestCase } from '../types';
+import type { CaseResult, CompareMode, IoSpec, LogLevel, LogLine, RunError, TestCase } from '../types';
 
 const SOURCE_URL = 'solution.ts';
 const MAX_LOG_LINES = 200;
@@ -86,8 +87,18 @@ export function loadFunction(code: string, functionName: string): LoadResult {
     throw new Error('imports não são suportados: escreva a solução num arquivo só');
   };
   try {
-    const module = new Function('exports', 'require', 'console', `${code}\n//# sourceURL=${SOURCE_URL}`);
-    module(exports, require, sink.console);
+    // ListNode e TreeNode entram como parâmetros, como o console: o código do usuário os usa sem import.
+    // O código fica numa função interna, para poder declarar a própria `class ListNode` sem conflitar com
+    // o parâmetro. Ele começa na mesma linha do wrapper, para não deslocar as linhas dos erros.
+    const module = new Function(
+      'exports',
+      'require',
+      'console',
+      'ListNode',
+      'TreeNode',
+      `(function () {${code}\n})();\n//# sourceURL=${SOURCE_URL}`,
+    );
+    module(exports, require, sink.console, ListNode, TreeNode);
   } catch (e) {
     return { ok: false, error: toRunError(e), logs: sink.take() };
   }
@@ -105,12 +116,14 @@ export function runCase(
   testCase: TestCase,
   index: number,
   mode: CompareMode,
+  io?: IoSpec,
 ): CaseResult {
-  // Clona a entrada: uma solução que altere o array não contamina os outros casos.
-  const args = structuredClone(testCase.input);
   const start = performance.now();
   try {
-    const got = cloneable(fn(...args));
+    // Clona a entrada: uma solução que altere o array não contamina os outros casos.
+    // Com `io`, os arrays viram ListNode/TreeNode novos a cada caso, e o retorno volta a array.
+    const args = decodeArgs(structuredClone(testCase.input), io);
+    const got = cloneable(encodeResult(fn(...args), io));
     return judgeCase(testCase, index, mode, { got, logs: sink.take(), timeMs: performance.now() - start });
   } catch (e) {
     return judgeCase(testCase, index, mode, {
@@ -128,8 +141,9 @@ export function executeCases(
   cases: TestCase[],
   mode: CompareMode,
   onCase: (result: CaseResult) => void,
+  io?: IoSpec,
 ): void {
   cases.forEach((c, i) => {
-    onCase(runCase(fn, sink, c, i, mode));
+    onCase(runCase(fn, sink, c, i, mode, io));
   });
 }

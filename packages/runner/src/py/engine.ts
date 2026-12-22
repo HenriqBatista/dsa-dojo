@@ -3,14 +3,14 @@
 // junta as duas partes com um Pyodide direto, para os testes em Node.
 import type { PyodideAPI } from 'pyodide';
 import { type CaseOutcome, judgeCase } from '../judge';
-import type { CaseResult, CompareMode, LogLine, RunError, TestCase } from '../types';
+import type { CaseResult, CompareMode, IoSpec, LogLine, RunError, TestCase } from '../types';
 import { HARNESS_PY } from './harness';
 
 export type PyLoadResult = { ok: true; logs: LogLine[] } | { ok: false; error: RunError; logs: LogLine[] };
 
 export interface PythonEngine {
-  /** Executa o módulo do usuário num namespace novo e guarda `functionName`. */
-  load(code: string, functionName: string): PyLoadResult;
+  /** Executa o módulo do usuário num namespace novo e guarda `functionName` e a conversão `io`. */
+  load(code: string, functionName: string, io?: IoSpec): PyLoadResult;
   /** Chama a função guardada com um caso e compara com o esperado. */
   runCase(testCase: TestCase, index: number, mode: CompareMode): CaseResult;
 }
@@ -64,7 +64,7 @@ export function createPythonEngine(pyodide: PyodideAPI): PythonEngine {
   const runCase = namespace.get('run_case') as PyFunction;
 
   return {
-    load: (code, functionName) => parseLoad(load(code, functionName)),
+    load: (code, functionName, io) => parseLoad(load(code, functionName, JSON.stringify(io ?? null))),
     runCase: (testCase, index, mode) => judgeRawCase(runCase(JSON.stringify(testCase.input)), testCase, index, mode),
   };
 }

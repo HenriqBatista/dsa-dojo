@@ -175,6 +175,7 @@ async function execute(request: RunRequest, options: RunPythonOptions): Promise<
       id,
       code: request.code,
       functionName: request.functionName,
+      io: JSON.stringify(request.io ?? null),
       inputs: request.cases.map((c) => JSON.stringify(c.input)),
     });
   });

@@ -20,7 +20,7 @@ export function useRunner(problem: ProblemView, lang: Lang, readCode: () => stri
   const [report, setReport] = useState<RunReport | null>(null);
   const busy = useRef(false);
   const pythonReady = useRef(false);
-  const { slug, functionName, compare } = problem.meta;
+  const { slug, functionName, compare, io } = problem.meta;
   const onSubmitted = useRef(options.onSubmitted);
   onSubmitted.current = options.onSubmitted;
 
@@ -52,7 +52,7 @@ export function useRunner(problem: ProblemView, lang: Lang, readCode: () => stri
           setPhase('running');
         }
         const code = readCode();
-        const request: RunRequest = { lang, code, functionName: functionName[lang], cases, compare };
+        const request: RunRequest = { lang, code, functionName: functionName[lang], cases, compare, io };
         const result = await run(request);
         setReport(buildReport(result, kind, lang));
         if (kind === 'submit' && result.status !== 'error') onSubmitted.current?.(result, code, lang);
@@ -83,7 +83,7 @@ export function useRunner(problem: ProblemView, lang: Lang, readCode: () => stri
         setPhase('idle');
       }
     },
-    [lang, readCode, slug, functionName, compare, problem.visibleTests],
+    [lang, readCode, slug, functionName, compare, io, problem.visibleTests],
   );
 
   const runVisible = useCallback(() => execute('run'), [execute]);

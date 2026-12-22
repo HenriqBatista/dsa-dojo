@@ -1,6 +1,10 @@
+import { HELPERS_PY } from './helpers';
+
 /**
  * Harness em Python que roda dentro do Pyodide. Fica como string para não depender de um loader
  * de `.py` no bundler. `load` e `run_case` devolvem JSON; a comparação é feita no lado JS.
+ * Os helpers (ListNode, TreeNode e a conversão array ⇄ nó) vão como texto e são executados a cada
+ * `load`: o Worker continua vivo entre execuções, e uma alteração nas classes não pode vazar.
  */
 export const HARNESS_PY = String.raw`
 import json
@@ -11,7 +15,11 @@ from typing import Any
 
 FILENAME = "solution.py"
 MAX_LINES = 200
+# O JSON.stringify do lado JS gera um literal de string que também é válido em Python.
+_HELPERS_CODE = compile(${JSON.stringify(HELPERS_PY)}, "helpers.py", "exec")
 _fn: Any = None
+_io: Any = None
+_helpers: dict[str, Any] = {}
 
 
 class _Sink:
@@ -95,11 +103,16 @@ def _serializable(value: Any) -> Any:
         return f"[valor não serializável: {value!r}]"
 
 
-def load(code: str, name: str) -> str:
-    """Executa o código num namespace novo e guarda a função pedida."""
-    global _fn
+def load(code: str, name: str, io_json: str = "null") -> str:
+    """Executa o código num namespace novo e guarda a função pedida e a conversão de entrada e saída."""
+    global _fn, _io, _helpers
     _fn = None
-    namespace: dict[str, Any] = {"__name__": "solution"}
+    _io = json.loads(io_json)
+    # Classes e conversores novos a cada load: um ListNode.__lt__ = ... não vaza para a próxima execução.
+    _helpers = {"__name__": "helpers"}
+    exec(_HELPERS_CODE, _helpers)
+    # ListNode e TreeNode ficam disponíveis sem import, como no enunciado.
+    namespace: dict[str, Any] = {"__name__": "solution", **_helpers["HELPERS"]}
     error = None
     with _Capture() as capture:
         try:
@@ -116,11 +129,13 @@ def load(code: str, name: str) -> str:
 
 def run_case(input_json: str) -> str:
     """Chama a função guardada com os argumentos do caso."""
-    args = json.loads(input_json)
     with _Capture() as capture:
         start = time.perf_counter()
         try:
-            outcome: dict[str, Any] = {"got": _serializable(_fn(*args))}
+            # Com io, os arrays viram ListNode/TreeNode novos a cada caso, e o retorno volta a array.
+            args = _helpers["decode_args"](json.loads(input_json), _io)
+            got = _helpers["encode_result"](_fn(*args), _io)
+            outcome: dict[str, Any] = {"got": _serializable(got)}
         except BaseException as e:
             outcome = {"error": _error(e)}
         elapsed = (time.perf_counter() - start) * 1000
