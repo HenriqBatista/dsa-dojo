@@ -1,0 +1,39 @@
+Você escreveu a palavra `s` na geladeira com ímãs de letras, um ímã por letra. Agora quer formar a
+palavra `t` só **mudando os ímãs de lugar**: sem sobrar nenhum e sem buscar outro na caixa.
+
+Devolva `true` se isso é possível, ou seja, se `t` é um anagrama de `s`, e `false` se não é. Se as duas
+palavras já são iguais, a resposta é `true`: nenhum ímã precisa sair do lugar.
+
+## Exemplos
+
+**Exemplo 1**
+
+```
+s = "roma", t = "amor"
+resposta: true
+```
+
+As duas usam um `r`, um `o`, um `m` e um `a`.
+
+**Exemplo 2**
+
+```
+s = "banana", t = "bacana"
+resposta: false
+```
+
+O tamanho é o mesmo, mas `t` precisa de um `c`, que não existe em `s`, e sobraria um `n`.
+
+**Exemplo 3**
+
+```
+s = "sol", t = "sola"
+resposta: false
+```
+
+Falta um ímã com a letra `a`.
+
+## Restrições
+
+- `1 <= s.length, t.length <= 10⁴`
+- `s` e `t` têm só letras minúsculas de `a` a `z`, sem acentos.

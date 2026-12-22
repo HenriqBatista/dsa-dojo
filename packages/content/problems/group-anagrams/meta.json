@@ -1,0 +1,13 @@
+{
+  "slug": "group-anagrams",
+  "title": "Group Anagrams",
+  "pattern": "arrays-hashing",
+  "difficulty": "medium",
+  "functionName": { "ts": "groupAnagrams", "py": "group_anagrams" },
+  "signature": {
+    "ts": "groupAnagrams(words: string[]): string[][]",
+    "py": "group_anagrams(words: list[str]) -> list[list[str]]"
+  },
+  "compare": "unordered",
+  "order": 4
+}

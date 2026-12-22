@@ -1,0 +1,13 @@
+{
+  "slug": "top-k-frequent-elements",
+  "title": "Top K Frequent Elements",
+  "pattern": "arrays-hashing",
+  "difficulty": "medium",
+  "functionName": { "ts": "topKFrequent", "py": "top_k_frequent" },
+  "signature": {
+    "ts": "topKFrequent(nums: number[], k: number): number[]",
+    "py": "top_k_frequent(nums: list[int], k: int) -> list[int]"
+  },
+  "compare": "unordered",
+  "order": 5
+}

@@ -1,0 +1,91 @@
+<Step title="Entender o problema">
+
+Com outras palavras: as duas palavras têm **as mesmas letras, nas mesmas quantidades**? A ordem não importa.
+
+- **Entra:** dois textos, `s` e `t`, com letras minúsculas.
+- **Sai:** um booleano.
+
+"As mesmas letras" e "as mesmas letras nas mesmas quantidades" são coisas diferentes. Consegue pensar em
+duas palavras que passam no primeiro teste e falham no segundo?
+
+</Step>
+
+<Step title="Exemplos e casos de borda">
+
+Resolva à mão `s = "banana"` e `t = "bacana"`. Que anotação você faria no papel para ter certeza, sem
+ficar voltando às palavras?
+
+Agora as bordas:
+
+- **Tamanhos diferentes:** `"sol"` e `"sola"`. Precisa olhar as letras para responder?
+- **Mesmas letras, quantidades diferentes:** `"aab"` e `"abb"`. A resposta é `false`.
+- **Palavras iguais:** `"lua"` e `"lua"`. A resposta é `true`.
+- **Uma letra só:** `"a"` e `"b"`.
+
+Se você usasse só um set com as letras de cada palavra, qual desses casos daria errado?
+
+</Step>
+
+<Step title="Força bruta">
+
+A primeira ideia que funciona: **riscar letras**.
+
+Se os tamanhos diferem, a resposta é `false`. Senão, para cada letra de `s`, procure em `t` uma igual
+que ainda não foi riscada, e risque. Se não encontrar, a resposta é `false`. Se todas encontrarem par, é
+`true`.
+
+Para cada uma das `n` letras, você pode percorrer `t` inteira. Tempo **O(n²)**, e espaço **O(n)** para
+marcar as riscadas.
+
+</Step>
+
+<Step title="Gargalo">
+
+O trabalho repetido é a busca: para cada letra de `s`, você varre `t` de novo atrás de uma igual. Se `s`
+tem mil letras `a`, são mil varreduras procurando a mesma letra.
+
+Ordenar as duas palavras e comparar também resolve, em O(n log n). É uma resposta honesta, e curta de
+escrever. Mas ordenar cria uma informação que ninguém pediu: a posição de cada letra.
+
+Se a posição não importa, qual é a única coisa que importa sobre cada letra?
+
+</Step>
+
+<Step title="Ideia-chave">
+
+O que importa é **quantas vezes cada letra aparece**. Duas palavras são anagramas exatamente quando
+têm a mesma contagem.
+
+Contar é um dos usos clássicos do **hash map**: letra → quantidade. Uma passada em cada palavra basta.
+
+Dá para montar dois mapas e comparar no fim. Mas pense nos ímãs: `s` coloca letras na mesa, e `t` tira.
+Se for um anagrama, como a mesa precisa estar no final?
+
+</Step>
+
+<Step title="Otimização">
+
+Um mapa só, como um saldo:
+
+1. Se os tamanhos são diferentes, a resposta é `false`.
+2. Crie um mapa vazio de letra → saldo.
+3. Para cada letra de `s`, some 1 ao saldo dela.
+4. Para cada letra de `t`:
+   1. Se o saldo dela é zero, ou se ela nem está no mapa, falta essa letra: a resposta é `false`.
+   2. Senão, subtraia 1.
+5. Se `t` acabou sem faltar letra, a resposta é `true`.
+
+Por que não é preciso conferir, no fim, se todos os saldos zeraram? Pense no que o passo 1 garantiu.
+
+</Step>
+
+<Step title="Complexidade">
+
+- **Tempo: O(n).** Uma passada em `s` e outra em `t`, com operações O(1) em média no mapa.
+- **Espaço: O(1).** O mapa tem no máximo 26 chaves, seja qual for o tamanho das palavras.
+
+O espaço só é constante porque o alfabeto é fixo. Se o texto pudesse ter qualquer caractere Unicode, o
+mapa cresceria com a quantidade de caracteres distintos: O(k). Nas entrevistas, essa é uma pergunta
+comum de continuação.
+
+</Step>

@@ -149,10 +149,10 @@ export function ProblemScreen({ problem, statement, statementSource, steps }: Pr
       >
         <div
           data-card-column
-          className="lg:grid lg:grid-cols-[3.25rem_1fr] lg:overflow-y-auto lg:border-r lg:border-rule"
+          className="lg:grid lg:grid-cols-[3.25rem_minmax(0,1fr)] lg:overflow-y-auto lg:border-r lg:border-rule"
         >
           <StepRail titles={steps.map((step) => step.title)} progress={progress} />
-          <div className="mx-auto max-w-[44rem] lg:max-w-none lg:border-l lg:border-rule">
+          <div className="mx-auto max-w-[44rem] lg:mx-0 lg:max-w-none lg:border-l lg:border-rule">
             <ProcedureCard
               problem={problem}
               statement={statement}

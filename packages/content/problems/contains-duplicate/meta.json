@@ -1,0 +1,13 @@
+{
+  "slug": "contains-duplicate",
+  "title": "Contains Duplicate",
+  "pattern": "arrays-hashing",
+  "difficulty": "easy",
+  "functionName": { "ts": "containsDuplicate", "py": "contains_duplicate" },
+  "signature": {
+    "ts": "containsDuplicate(nums: number[]): boolean",
+    "py": "contains_duplicate(nums: list[int]) -> bool"
+  },
+  "compare": "exact",
+  "order": 1
+}

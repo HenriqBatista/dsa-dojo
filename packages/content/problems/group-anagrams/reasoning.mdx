@@ -1,0 +1,99 @@
+<Step title="Entender o problema">
+
+Com outras palavras: separe as palavras em grupos, de modo que duas fiquem juntas **exatamente quando
+uma é anagrama da outra**.
+
+- **Entra:** uma lista de palavras, com possíveis repetições e palavras vazias.
+- **Sai:** uma lista de listas, em qualquer ordem.
+- **Conferência:** a soma dos tamanhos dos grupos é igual ao total de palavras.
+
+No Valid Anagram, você comparava duas palavras. Aqui são muitas. Dá para reaproveitar aquela solução do
+jeito que está? O que ela custaria?
+
+</Step>
+
+<Step title="Exemplos e casos de borda">
+
+Resolva à mão `["amor", "sol", "roma", "los", "mar"]`. Ao ler `roma`, como você soube em qual grupo
+colocar? Comparou com cada palavra anterior ou procurou outra coisa?
+
+Agora as bordas:
+
+- **Palavra vazia:** `[""]` dá um grupo com a palavra vazia dentro, e não uma lista vazia.
+- **Repetidas:** `["lua", "paz", "lua"]`. As duas cópias ficam no grupo.
+- **Nenhum anagrama:** cada palavra fica sozinha no seu grupo.
+- **Mesmas letras, quantidades diferentes:** `"aab"` e `"abb"` ficam em grupos separados.
+
+Qual dessas bordas quebraria uma solução que olha só **quais** letras a palavra tem?
+
+</Step>
+
+<Step title="Força bruta">
+
+A primeira ideia que funciona: comparar cada palavra com os grupos que já existem.
+
+Para cada palavra, passe por todos os grupos e teste se ela é anagrama da primeira palavra do grupo. Se
+for, entra ali. Se nenhum servir, ela abre um grupo novo.
+
+No pior caso, nenhuma palavra é anagrama de outra, e a de número `i` é comparada com `i` grupos. Com `n`
+palavras de até `k` letras, o tempo é **O(n² · k)**. Para `n = 10³` e `k = 100`, dá cerca de 50 milhões
+de passos.
+
+</Step>
+
+<Step title="Gargalo">
+
+O trabalho repetido é procurar o grupo certo: cada palavra bate de porta em porta perguntando "é aqui?".
+
+E há um desperdício menor: a cada comparação, as letras da mesma palavra são contadas de novo.
+
+Seria melhor se a própria palavra dissesse o **endereço** do grupo. O que esse endereço precisa ter para
+que `amor` e `roma` cheguem ao mesmo lugar, e `mar` não?
+
+</Step>
+
+<Step title="Ideia-chave">
+
+Todos os anagramas têm algo idêntico entre si, por mais que as letras mudem de posição. Se você
+calcular essa parte idêntica, ela serve de **chave** num hash map: chave → lista de palavras.
+
+Uma chave assim se chama canônica: uma forma única que representa o grupo inteiro. Ela precisa cumprir
+duas condições:
+
+- anagramas geram sempre a mesma chave;
+- palavras que não são anagramas nunca geram a mesma chave.
+
+Você já viu duas coisas que não mudam quando as letras trocam de lugar, uma ao ordenar e outra ao contar.
+Quais seriam as chaves de `amor` e `roma` em cada caso?
+
+</Step>
+
+<Step title="Otimização">
+
+Uma passada pelas palavras, calculando a chave de cada uma:
+
+1. Crie um mapa vazio de chave → lista de palavras.
+2. Para cada palavra:
+   1. Conte as letras num array de 26 posições, uma por letra do alfabeto.
+   2. Transforme a contagem em chave: um texto com separador em TypeScript, uma tupla em Python.
+   3. Coloque a palavra na lista dessa chave. Se a chave é nova, crie a lista antes.
+3. A resposta são as listas guardadas no mapa.
+
+A alternativa é usar as letras ordenadas como chave: `amor` e `roma` viram `amor`. É mais curta de
+escrever e troca O(k) por O(k log k) em cada palavra.
+
+Por que o separador? Compare `1` seguido de `11` com `11` seguido de `1`, sem nada no meio.
+
+</Step>
+
+<Step title="Complexidade">
+
+Sendo `n` a quantidade de palavras e `k` o tamanho da maior:
+
+- **Tempo: O(n · k).** Cada letra é contada uma vez. Montar a chave custa 26 passos por palavra, um valor fixo.
+- **Espaço: O(n · k).** O mapa guarda todas as palavras, mais uma chave de tamanho fixo por grupo.
+
+Com a chave ordenada, o tempo seria O(n · k log k). Para palavras curtas, a diferença quase não aparece.
+Na entrevista, diga as duas opções e explique a escolha.
+
+</Step>

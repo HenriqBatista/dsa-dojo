@@ -1,0 +1,42 @@
+Uma rádio anota o código de cada música pedida pelos ouvintes. No fim do dia, a lista `nums` tem um
+código por pedido, e o programa da noite vai tocar as `k` músicas **mais pedidas**.
+
+Devolva os `k` códigos que mais aparecem em `nums`, em **qualquer ordem**.
+
+A resposta é sempre única: nunca há empate entre a última música que entra e a primeira que fica de fora.
+
+## Exemplos
+
+**Exemplo 1**
+
+```
+nums = [5, 3, 5, 8, 3, 5], k = 2
+resposta: [5, 3]
+```
+
+O `5` foi pedido três vezes, o `3` duas e o `8` uma. `[3, 5]` também seria aceito.
+
+**Exemplo 2**
+
+```
+nums = [-1, 4, 4, -1, 4, 0], k = 1
+resposta: [4]
+```
+
+Só a mais pedida entra, com três pedidos. Os códigos podem ser negativos.
+
+**Exemplo 3**
+
+```
+nums = [6, 2, 9], k = 3
+resposta: [6, 2, 9]
+```
+
+Há três códigos diferentes e três vagas: todos entram, mesmo empatados.
+
+## Restrições
+
+- `1 <= nums.length <= 10⁴`
+- `-10⁹ <= nums[i] <= 10⁹`
+- `1 <= k <=` quantidade de códigos diferentes em `nums`
+- A resposta é única, sem contar a ordem.

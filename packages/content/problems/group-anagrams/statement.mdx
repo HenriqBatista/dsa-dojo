@@ -1,0 +1,47 @@
+Uma gráfica monta palavras com carimbos de letras. Duas palavras que usam **exatamente os mesmos
+carimbos**, só em outra ordem, podem sair da mesma caixa. Você recebe a lista `words` com as
+encomendas do dia e quer separar as palavras por caixa.
+
+Devolva uma lista de grupos, em que cada grupo reúne todas as palavras que são anagramas entre si. Toda
+palavra entra em exatamente um grupo, mesmo que fique sozinha. Se uma palavra aparece duas vezes na
+encomenda, ela aparece duas vezes no grupo.
+
+A ordem dos grupos e a ordem das palavras dentro de cada grupo **não importam**.
+
+## Exemplos
+
+**Exemplo 1**
+
+```
+words = ["amor", "sol", "roma",
+         "los", "mar"]
+resposta: [["amor", "roma"],
+           ["sol", "los"],
+           ["mar"]]
+```
+
+`mar` tem letras em comum com `amor`, mas falta o `o`: fica em outra caixa.
+
+**Exemplo 2**
+
+```
+words = ["lua", "paz", "lua"]
+resposta: [["lua", "lua"], ["paz"]]
+```
+
+A palavra repetida continua aparecendo duas vezes.
+
+**Exemplo 3**
+
+```
+words = [""]
+resposta: [[""]]
+```
+
+A palavra vazia não usa carimbo nenhum, e forma um grupo como qualquer outra.
+
+## Restrições
+
+- `1 <= words.length <= 10³`
+- `0 <= words[i].length <= 100`
+- `words[i]` tem só letras minúsculas de `a` a `z`, sem acentos.
