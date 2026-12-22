@@ -47,6 +47,7 @@ describe('parseApiProgress', () => {
       openedSteps: { 0: 1000, 2: 3000 },
       solutionOpenedAt: null,
       solvedAt: 5000,
+      hintsUsed: 0,
       submissions: [
         {
           at: 5000,
@@ -64,7 +65,12 @@ describe('parseApiProgress', () => {
     });
   });
 
+  it('lê as dicas pedidas ao tutor', () => {
+    expect(parseApiProgress({ ...apiProgress, hintsUsed: 3 }).hintsUsed).toBe(3);
+  });
+
   it('recusa o que não é progresso', () => {
+    expect(() => parseApiProgress({ ...apiProgress, hintsUsed: '3' })).toThrow();
     expect(() => parseApiProgress({ ...apiProgress, review: { dueAt: 'ontem', openedSteps: {} } })).toThrow();
     expect(() => parseApiProgress(null)).toThrow();
     expect(() => parseApiProgress({ ...apiProgress, startedAt: 'ontem' })).toThrow();

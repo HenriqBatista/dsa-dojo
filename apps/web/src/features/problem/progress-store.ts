@@ -32,6 +32,8 @@ export type ProblemProgress = {
   submissions: Submission[];
   /** O primeiro Submeter com todos os casos passando (ms desde `startedAt`). */
   solvedAt: number | null;
+  /** Dicas pedidas ao tutor. Só com login (o tutor exige conta); no progresso local fica ausente. */
+  hintsUsed?: number;
   /** Só com login, com a revisão vencida (a fila de revisão é da API). */
   review?: ReviewHelp;
 };

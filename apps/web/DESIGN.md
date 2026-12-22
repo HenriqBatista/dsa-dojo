@@ -391,8 +391,19 @@ Embaixo do painel de testes, em mono 0.75rem `tone-6`, com `role="log"`. A prime
 ### Navigation
 
 - **Faixa do topo** (56px, presa): wordmark, localização (padrão › título em `body-sm`, título atual em `ink` 500), instrumentos e comandos, cada grupo separado por fio vertical.
-- **Instrumento:** rótulo `label-sm` em `tone-5` sobre valor mono tabular em `ink`. Quando o valor de AJUDA muda, a célula acende em `guard` e apaga para `paper` em 1100ms (`acknowledge`), só com movimento permitido.
+- **Instrumento:** rótulo `label-sm` em `tone-5` sobre valor mono tabular em `ink`. AJUDA mostra os passos abertos ("3/7"), o "+ solução" e, com login, as dicas do tutor ("· 2 dicas", `tone-6`). Quando o valor de AJUDA muda (passo, solução ou dica), a célula acende em `guard` e apaga para `paper` em 1100ms (`acknowledge`), só com movimento permitido.
 - **Trilho de passos** (só desktop): estações de 28px sobre um fio vertical; aberta em `ink`, próxima com `guard-stripes` e número numa plaquinha `paper`, travada tracejada, S com listra vermelha (aberta em `guard-heavy`). Cada estação tem `title` e `aria-label` com nome e estado; o hover cresce 10%.
+
+### Gaveta do tutor
+
+Painel lateral **não modal**: o cartão e a bancada continuam usáveis com ela aberta.
+
+- **Abrir:** Ctrl/Cmd+I (dentro e fora do editor) ou a célula "Tutor" da faixa do topo (ícone `MessageCircleQuestionMark`, `aria-expanded`), que fica em `ink` com a gaveta aberta. Esc ou o X do cabeçalho fecham, e o foco volta para onde estava.
+- **Lugar:** a partir de 80rem, uma terceira coluna de 24rem depois da bancada, com fio à esquerda; entre 64rem e 80rem, a mesma coluna fica por cima da bancada, presa à direita; no celular, ocupa a tela abaixo da faixa.
+- **Cabeçalho** de 44px como o da bancada: "Tutor" em `title` e o fechar só com ícone.
+- **Conversa:** cada mensagem com o rótulo "Você" ou "Tutor" em `label` `tone-5`. A pergunta vai num bloco `tone-1` com fio; a resposta, na prosa do cartão (`prose-card`), com o Markdown mínimo (parágrafos, listas, `código`, **negrito** e blocos ```). A resposta cresce em streaming; antes do primeiro pedaço, o estado de espera "O tutor está pensando…". Só a resposta pronta é anunciada ao leitor de tela.
+- **Pergunta:** campo de 3 linhas, Enter envia e Shift+Enter quebra a linha; comando sólido "Perguntar" (spinner e "Respondendo…" enquanto responde). Embaixo, a dica "Cada pergunta conta como ajuda usada.".
+- **Estados:** sem login, um texto e o comando "Entrar"; sem a chave do provedor, "Tutor indisponível"; no limite de uso, quando tentar de novo; falha no meio do stream, a mensagem da API. Todos num aviso neutro (`tone-1`, fio, ícone `CircleAlert`), nunca em verde ou âmbar, que são de teste. Sem resposta, a pergunta volta para o campo.
 
 ### Estado de espera
 

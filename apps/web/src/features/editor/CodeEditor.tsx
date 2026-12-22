@@ -39,13 +39,15 @@ type CodeEditorProps = {
   onRun?: () => void;
   /** Ctrl/Cmd+Shift+Enter: submeter. */
   onSubmit?: () => void;
+  /** Ctrl/Cmd+I: abrir ou fechar o tutor. */
+  onToggleTutor?: () => void;
 };
 
-export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit }: CodeEditorProps) {
+export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit, onToggleTutor }: CodeEditorProps) {
   const monacoRef = useRef<Monaco | null>(null);
   // O editor não remonta: os atalhos chamam sempre a versão mais recente dos handlers.
-  const handlers = useRef({ onRun, onSubmit });
-  handlers.current = { onRun, onSubmit };
+  const handlers = useRef({ onRun, onSubmit, onToggleTutor });
+  handlers.current = { onRun, onSubmit, onToggleTutor };
 
   // Com o cacheComponents, o Next esconde a rota num <Activity> em vez de desmontá-la: as limpezas
   // dos effects rodam (o @monaco-editor/react destrói o editor), mas o estado do componente fica.
@@ -85,6 +87,8 @@ export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit }: Co
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter, () =>
           handlers.current.onSubmit?.(),
         );
+        // Substitui o "sugerir" do Monaco: o atalho do tutor vale também dentro do editor.
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyI, () => handlers.current.onToggleTutor?.());
       }}
       options={{
         ariaLabel: label,

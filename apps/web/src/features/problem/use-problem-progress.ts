@@ -182,6 +182,22 @@ export function useProblemProgress(slug: string): ProgressApi {
   return loggedIn ? remote : local;
 }
 
+/**
+ * Grava no cache as dicas que a API contou: o `done` do chat do tutor já traz o total, então não
+ * precisa recarregar o progresso. O instrumento AJUDA acende com a mudança.
+ */
+export function useSetHintsUsed(slug: string): (hintsUsed: number) => void {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (hintsUsed: number) => {
+      queryClient.setQueryData<ProblemProgress>(progressQueryKey(slug), (current) =>
+        current ? { ...current, hintsUsed } : current,
+      );
+    },
+    [queryClient, slug],
+  );
+}
+
 /** Resumo de todos os problemas na API (um pedido só para a lista inteira). */
 export function useProgressList(enabled: boolean) {
   return useQuery<ProgressSummary[]>({ queryKey: progressListQueryKey, queryFn: fetchProgressList, enabled });

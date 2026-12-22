@@ -38,11 +38,11 @@ Ordem sugerida: leia as seções 1 a 5, abra os testes (`apps/api/tests/test_llm
 
 ## 1. O que a API de um LLM é de verdade
 
-- **LLM** (*Large Language Model*): um modelo que, dado um texto, prevê o próximo **token**, e
+- **LLM** (_Large Language Model_): um modelo que, dado um texto, prevê o próximo **token**, e
   repete isso até terminar. Um token é um pedaço de palavra: cerca de 4 caracteres em inglês, e
   em geral menos em português (acentos e palavras longas viram mais tokens).
 - **Tudo é medido em tokens.** O preço é por **MTok** (milhão de tokens), com um preço para a
-  entrada (*input*) e outro, bem maior, para a saída (*output*). Gerar custa mais que ler.
+  entrada (_input_) e outro, bem maior, para a saída (_output_). Gerar custa mais que ler.
 - **Context window**: o máximo de tokens que cabe numa chamada, somando a entrada e a saída.
 - **A API é stateless.** O modelo não lembra de nada entre as chamadas. O "chat" é uma ilusão: a
   cada turno o cliente reenvia **o histórico inteiro**. Por isso a conversa fica gravada em
@@ -53,10 +53,10 @@ Ordem sugerida: leia as seções 1 a 5, abra os testes (`apps/api/tests/test_llm
 - **`max_tokens`**: o teto da resposta. É um limite de custo e de tamanho, não uma meta.
 - **`stop_reason`**: por que o modelo parou. `end_turn` é o normal; `max_tokens` quer dizer que
   a resposta foi **cortada** (vale tratar na UI).
-- **Model routing** (ou *model tiering*): escolher o modelo pela tarefa. Dica é curta e precisa
+- **Model routing** (ou _model tiering_): escolher o modelo pela tarefa. Dica é curta e precisa
   ser rápida, então vai para o **Haiku 5.5**; a revisão da solução pede mais raciocínio, então vai
   para o **Sonnet 5.5** (ADR 0004).
-- **Latência** se mede em duas partes: a **TTFT** (*time to first token*, quanto demora para
+- **Latência** se mede em duas partes: a **TTFT** (_time to first token_, quanto demora para
   aparecer a primeira palavra) e a velocidade de geração (tokens por segundo).
 
 **No código:** `app/llm/types.py`. `Message` é um turno, `Model` faz o routing, `Usage` conta os
@@ -75,7 +75,7 @@ tokens e `Completion` traz o texto, o uso e o `stop_reason`.
   `message_stop`). O SDK simplifica: `stream.text_stream` dá só os textos, e
   `stream.get_final_message()` dá a mensagem final com o `usage`.
 - O **uso só é conhecido no fim**. Por isso o nosso stream termina com um `StreamEnd(usage)`.
-- Do servidor até o navegador usamos **SSE** (*Server-Sent Events*): uma resposta HTTP com
+- Do servidor até o navegador usamos **SSE** (_Server-Sent Events_): uma resposta HTTP com
   `Content-Type: text/event-stream` que fica aberta e manda linhas `data: ...`. É de mão única
   (servidor → cliente), e é exatamente o que um chat precisa. WebSocket seria bidirecional, e aqui
   isso não é necessário.
@@ -92,11 +92,11 @@ tokens e `Completion` traz o texto, o uso e o `stop_reason`.
 - **Prompt engineering**: escrever as instruções do modelo. O **system prompt** define a persona e
   as regras do produto, e essas regras são os **guardrails** de comportamento. No nosso caso: ser
   socrático, dar dicas graduais e não entregar o código completo, a menos que a pessoa peça.
-- **Context engineering**: o termo que ganhou força com os agents. É decidir *o que* entra no
-  contexto e *em que ordem*. O modelo só sabe o que está no prompt, então um tutor que não vê o
+- **Context engineering**: o termo que ganhou força com os agents. É decidir _o que_ entra no
+  contexto e _em que ordem_. O modelo só sabe o que está no prompt, então um tutor que não vê o
   enunciado, os passos abertos e o código atual vai dar dicas genéricas.
 - **Grounding**: ancorar a resposta em dados reais (o problema, o código, o resultado dos testes)
-  em vez do conhecimento genérico do modelo. Menos **alucinação** (*hallucination*: inventar algo
+  em vez do conhecimento genérico do modelo. Menos **alucinação** (_hallucination_: inventar algo
   com confiança).
 - **Tags XML como delimitadores**: a Anthropic recomenda separar as partes do prompt com tags
   (`<problema>`, `<codigo_do_usuario>`, `<pergunta>`). O modelo entende o que é instrução e o que
@@ -152,7 +152,7 @@ exatamente isso.
 prefixos que se repetem. O `gemini_provider.py` ignora o `cache=True` e junta os blocos do system
 numa string só (`system_instruction`), na mesma ordem. A regra "o estável primeiro, o que muda
 por último" continua valendo, porque é ela que deixa o prefixo idêntico. A diferença é que não dá
-para *forçar* o cache: o `usage_metadata.cached_content_token_count` diz se ele aconteceu.
+para _forçar_ o cache: o `usage_metadata.cached_content_token_count` diz se ele aconteceu.
 
 Outra diferença é o **raciocínio (thinking)**. Os modelos Gemini 3 pensam antes de
 responder, e esses tokens saem do mesmo `max_output_tokens` da resposta: uma dica com teto baixo
@@ -174,7 +174,7 @@ uso.
   `dependencies.py` que escolhe o adapter por `LLM_PROVIDER`. Para isso, o `Model` diz a
   **tarefa** (`HINT`, `REVIEW`), e cada adapter traduz para o modelo do seu provedor.
 - **`typing.Protocol`** dá **structural typing**: uma classe satisfaz o protocolo se tiver os
-  métodos certos, sem herdar de nada. É *duck typing* ("se anda como um pato...") verificado pelo
+  métodos certos, sem herdar de nada. É _duck typing_ ("se anda como um pato...") verificado pelo
   type checker. Em Java ou C# isso seria uma `interface` explícita.
 - **Test doubles** são os substitutos usados nos testes:
   - **fake**: uma implementação de verdade, só que simples (o nosso `FakeProvider`, que responde
@@ -205,13 +205,13 @@ e `dependencies.py` (a injeção).
 - **Observabilidade** de LLM: registrar o `usage` de cada chamada (tokens de entrada, de saída e
   do cache) para saber o custo real e se o cache está acertando.
 - **Retries com backoff**: o SDK já tenta de novo nos erros temporários (429 e 5xx da API).
-- **Evals**: testes de *qualidade* das respostas, e não só de código. Por exemplo: "o tutor
+- **Evals**: testes de _qualidade_ das respostas, e não só de código. Por exemplo: "o tutor
   entregou código completo sem ser pedido?". Um jeito comum é o **LLM-as-judge**, em que outro
   modelo avalia a resposta seguindo uma rubrica.
-- **Tool use** (*function calling*): o modelo pede para chamar uma função sua (por exemplo, "rodar
+- **Tool use** (_function calling_): o modelo pede para chamar uma função sua (por exemplo, "rodar
   os testes") e usa o resultado. É a base dos **agents**, que repetem esse ciclo até terminar a
   tarefa.
-- **RAG** (*Retrieval-Augmented Generation*): buscar trechos relevantes (as lições, por exemplo)
+- **RAG** (_Retrieval-Augmented Generation_): buscar trechos relevantes (as lições, por exemplo)
   e pôr no contexto, em vez de mandar tudo. Em geral usa **embeddings** e uma busca vetorial.
 
 Tool use e RAG estão em `docs/tarefas-futuras.md`, depois da Fase 4.
@@ -220,33 +220,33 @@ Tool use e RAG estão em `docs/tarefas-futuras.md`, depois da Fase 4.
 
 ## Glossário rápido
 
-| Termo                 | Em uma linha                                                             |
-| --------------------- | ------------------------------------------------------------------------ |
-| token                 | Pedaço de texto; a unidade de custo e de limite.                         |
-| MTok                  | Milhão de tokens; a unidade de preço.                                    |
-| context window        | Quantos tokens cabem numa chamada.                                       |
-| stateless             | A API não guarda a conversa; o histórico vai todo a cada chamada.        |
-| system prompt         | As instruções fixas do produto (persona e regras).                       |
-| guardrails            | As regras que limitam o comportamento do modelo.                         |
-| context engineering   | Escolher o que entra no contexto e em que ordem.                         |
-| grounding             | Ancorar a resposta em dados reais passados no contexto.                  |
-| hallucination         | Resposta inventada, dita com confiança.                                  |
-| prompt injection      | Dado que tenta se passar por instrução.                                  |
-| streaming / delta     | Resposta em pedaços, à medida que é gerada.                              |
-| TTFT                  | Tempo até o primeiro token aparecer.                                     |
-| SSE                   | Canal HTTP de mão única (servidor → navegador) para streaming.           |
-| prompt caching        | Reaproveitar o processamento de um prefixo idêntico.                     |
-| breakpoint            | Onde termina o trecho cacheado (`cache_control`).                        |
-| cache hit / miss      | O prefixo estava ou não no cache.                                        |
-| TTL                   | Quanto tempo a entrada fica no cache.                                    |
-| model routing         | Escolher o modelo pela tarefa (custo × qualidade).                       |
-| ports & adapters      | O núcleo define a interface; cada sistema externo entra por um adapter.  |
-| Protocol              | A interface estrutural do Python (sem herança).                          |
-| fake / stub / mock    | Tipos de test double.                                                    |
-| rate limiting         | Limite de uso por período.                                               |
-| evals / LLM-as-judge  | Testes de qualidade da resposta; outro modelo como avaliador.            |
-| tool use / agent      | O modelo chama funções; um agent repete isso até terminar a tarefa.      |
-| RAG / embeddings      | Buscar trechos relevantes e pô-los no contexto.                          |
+| Termo                | Em uma linha                                                            |
+| -------------------- | ----------------------------------------------------------------------- |
+| token                | Pedaço de texto; a unidade de custo e de limite.                        |
+| MTok                 | Milhão de tokens; a unidade de preço.                                   |
+| context window       | Quantos tokens cabem numa chamada.                                      |
+| stateless            | A API não guarda a conversa; o histórico vai todo a cada chamada.       |
+| system prompt        | As instruções fixas do produto (persona e regras).                      |
+| guardrails           | As regras que limitam o comportamento do modelo.                        |
+| context engineering  | Escolher o que entra no contexto e em que ordem.                        |
+| grounding            | Ancorar a resposta em dados reais passados no contexto.                 |
+| hallucination        | Resposta inventada, dita com confiança.                                 |
+| prompt injection     | Dado que tenta se passar por instrução.                                 |
+| streaming / delta    | Resposta em pedaços, à medida que é gerada.                             |
+| TTFT                 | Tempo até o primeiro token aparecer.                                    |
+| SSE                  | Canal HTTP de mão única (servidor → navegador) para streaming.          |
+| prompt caching       | Reaproveitar o processamento de um prefixo idêntico.                    |
+| breakpoint           | Onde termina o trecho cacheado (`cache_control`).                       |
+| cache hit / miss     | O prefixo estava ou não no cache.                                       |
+| TTL                  | Quanto tempo a entrada fica no cache.                                   |
+| model routing        | Escolher o modelo pela tarefa (custo × qualidade).                      |
+| ports & adapters     | O núcleo define a interface; cada sistema externo entra por um adapter. |
+| Protocol             | A interface estrutural do Python (sem herança).                         |
+| fake / stub / mock   | Tipos de test double.                                                   |
+| rate limiting        | Limite de uso por período.                                              |
+| evals / LLM-as-judge | Testes de qualidade da resposta; outro modelo como avaliador.           |
+| tool use / agent     | O modelo chama funções; um agent repete isso até terminar a tarefa.     |
+| RAG / embeddings     | Buscar trechos relevantes e pô-los no contexto.                         |
 
 ## Para ir além
 

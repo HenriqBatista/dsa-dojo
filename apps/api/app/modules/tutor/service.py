@@ -24,6 +24,7 @@ from app.modules.tutor.schemas import (
     DeltaEvent,
     DoneEvent,
     ErrorEvent,
+    HistoryMessageOut,
     ReviewIn,
     ReviewOut,
     TutorContextIn,
@@ -34,6 +35,9 @@ from app.tutor.service import TutorService
 MAX_HISTORY_MESSAGES = 20
 """Quantas mensagens anteriores do chat entram no prompt. Cada turno reenvia o histórico inteiro
 (a API é stateless), então sem teto uma conversa longa encareceria cada nova dica."""
+
+MAX_DISPLAY_MESSAGES = 100
+"""Quantas mensagens a gaveta mostra ao abrir. Só leitura: não vai para o LLM, não custa tokens."""
 
 TUTOR_LIMIT_REACHED = "TUTOR_LIMIT_REACHED"
 TUTOR_UNAVAILABLE = "TUTOR_UNAVAILABLE"
@@ -92,6 +96,15 @@ def load_history(session: Session, user_id: int, problem_slug: str) -> list[Mess
     """O histórico do chat do problema: só `kind=chat`, só do usuário, as últimas mensagens."""
     rows = repository.recent_chat_history(session, user_id, problem_slug, MAX_HISTORY_MESSAGES)
     return to_history(rows)
+
+
+def chat_history(session: Session, user_id: int, problem_slug: str) -> list[HistoryMessageOut]:
+    """A conversa do chat do problema como a gaveta mostra: as últimas mensagens, em ordem.
+
+    Diferente do `load_history`, não corta a resposta órfã do começo: aqui é só exibição.
+    """
+    rows = repository.recent_chat_history(session, user_id, problem_slug, MAX_DISPLAY_MESSAGES)
+    return [HistoryMessageOut.model_validate(row) for row in rows]
 
 
 def _messages(

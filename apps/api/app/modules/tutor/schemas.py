@@ -4,11 +4,12 @@ A API não conhece o conteúdo dos problemas (ADR 0011): o web manda o título, 
 texto dos passos já abertos. Os limites de tamanho protegem o custo: tudo isso vira tokens.
 """
 
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import Field, StringConstraints
 
-from app.db.models import Lang
+from app.db.models import Lang, TutorRole
 from app.schemas import MAX_CODE_LENGTH, MAX_STEP_INDEX, CamelModel, ProblemSlug
 from app.tutor.context import TutorContext
 
@@ -64,6 +65,14 @@ class ReviewIn(TutorContextIn):
 class ReviewOut(CamelModel):
     text: str
     stop_reason: str
+
+
+class HistoryMessageOut(CamelModel):
+    """Uma mensagem do chat, para a gaveta mostrar a conversa ao recarregar a página."""
+
+    role: TutorRole
+    content: str
+    created_at: datetime
 
 
 # Payloads dos eventos SSE de `POST /tutor/chat`, na ordem em que podem chegar:

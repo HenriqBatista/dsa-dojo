@@ -1,10 +1,11 @@
 'use client';
 
-import { Check, ChevronRight, LoaderCircle, Play, Send } from 'lucide-react';
+import { Check, ChevronRight, LoaderCircle, MessageCircleQuestionMark, Play, Send } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { SessionCell } from '@/features/auth/SessionCell';
+import { TUTOR_DRAWER_ID } from '@/features/tutor/TutorDrawer';
 import type { RunKind } from './run-report';
 import { formatClock, useElapsed } from './use-problem-progress';
 import type { RunnerPhase } from './use-runner';
@@ -16,12 +17,16 @@ type TopStripProps = {
   openedSteps: number;
   totalSteps: number;
   solutionOpened: boolean;
+  /** Dicas pedidas ao tutor (só com login). */
+  hintsUsed: number;
   attempts: number;
   solved: boolean;
   phase: RunnerPhase;
   running: RunKind | null;
   onRun: () => void;
   onSubmit: () => void;
+  tutorOpen: boolean;
+  onToggleTutor: () => void;
 };
 
 function Instrument({ label, children, pulseKey }: { label: string; children: ReactNode; pulseKey?: string }) {
@@ -53,12 +58,15 @@ export function TopStrip({
   openedSteps,
   totalSteps,
   solutionOpened,
+  hintsUsed,
   attempts,
   solved,
   phase,
   running,
   onRun,
   onSubmit,
+  tutorOpen,
+  onToggleTutor,
 }: TopStripProps) {
   const elapsed = useElapsed(startedAt);
 
@@ -85,12 +93,18 @@ export function TopStrip({
         <Instrument label="Tempo">{startedAt === null ? '–:––' : formatClock(elapsed)}</Instrument>
         <Instrument
           label="Ajuda"
-          pulseKey={startedAt === null ? undefined : `${openedSteps}:${solutionOpened ? 1 : 0}`}
+          pulseKey={startedAt === null ? undefined : `${openedSteps}:${solutionOpened ? 1 : 0}:${hintsUsed}`}
         >
           <span aria-live="polite">
             {openedSteps}/{totalSteps}
             <span className="sr-only"> passos abertos</span>
             {solutionOpened && <span className="ml-1.5 text-guard-heavy">+ solução</span>}
+            {hintsUsed > 0 && (
+              <span className="ml-1.5 text-tone-6">
+                · {hintsUsed} {hintsUsed === 1 ? 'dica' : 'dicas'}
+                <span className="sr-only"> do tutor</span>
+              </span>
+            )}
           </span>
         </Instrument>
         <Instrument label="Estado" pulseKey={startedAt === null ? undefined : solved ? 'solved' : 'open'}>
@@ -134,6 +148,20 @@ export function TopStrip({
             className="bg-ink text-paper hover:bg-tone-7"
           />
         </div>
+        <button
+          type="button"
+          onClick={onToggleTutor}
+          aria-expanded={tutorOpen}
+          aria-controls={TUTOR_DRAWER_ID}
+          aria-label="Tutor"
+          title={tutorOpen ? 'Fechar o tutor (Ctrl+I)' : 'Abrir o tutor (Ctrl+I)'}
+          className={`flex shrink-0 items-center gap-1.5 border-l border-rule px-4 font-label text-sm font-semibold uppercase tracking-[0.08em] ${
+            tutorOpen ? 'bg-ink text-paper' : 'text-tone-6 hover:bg-tone-1 hover:text-ink'
+          }`}
+        >
+          <MessageCircleQuestionMark aria-hidden className="size-4" strokeWidth={1.75} />
+          <span className="hidden sm:inline">Tutor</span>
+        </button>
         {/* No celular a faixa já está cheia com os instrumentos; a sessão fica na página inicial. */}
         <div className="hidden items-stretch md:flex">
           <SessionCell />

@@ -19,4 +19,6 @@ export type ProblemView = {
 export type RenderedStep = {
   title: string;
   body: ReactNode;
+  /** O MDX cru do passo, para o contexto do tutor (só os abertos vão para a API). */
+  source: string;
 };

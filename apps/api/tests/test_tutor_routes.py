@@ -378,3 +378,81 @@ def test_history_is_capped_at_the_most_recent_messages(
     assert len(history) <= MAX_HISTORY_MESSAGES
     assert history[0].role == "user"
     assert history[-1].content == f"m{MAX_HISTORY_MESSAGES + 4}"
+
+
+# --- Histórico (GET /tutor/history/{slug}) ---------------------------------------------------
+
+
+def test_history_requires_login(client: TestClient) -> None:
+    assert client.get(f"/tutor/history/{SLUG}").status_code == 401
+
+
+def test_history_rejects_invalid_slug(auth_client: TestClient) -> None:
+    assert auth_client.get("/tutor/history/Nao_Vale").status_code == 422
+
+
+def test_history_is_empty_before_the_first_question(auth_client: TestClient) -> None:
+    resp = auth_client.get(f"/tutor/history/{SLUG}")
+
+    assert resp.status_code == 200
+    assert resp.json() == []
+
+
+def test_history_returns_the_chat_in_order(auth_client: TestClient, fake_llm: FakeProvider) -> None:
+    fake_llm.replies.extend(["Primeira dica.", "Segunda dica."])
+    auth_client.post("/tutor/chat", json=_chat(message="Pergunta 1"))
+    auth_client.post("/tutor/chat", json=_chat(message="Pergunta 2"))
+
+    resp = auth_client.get(f"/tutor/history/{SLUG}")
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert [(m["role"], m["content"]) for m in body] == [
+        ("user", "Pergunta 1"),
+        ("assistant", "Primeira dica."),
+        ("user", "Pergunta 2"),
+        ("assistant", "Segunda dica."),
+    ]
+    assert all(set(m) == {"role", "content", "createdAt"} for m in body)
+
+
+def test_history_shows_only_this_users_chat_on_this_problem(
+    auth_client: TestClient, session: Session, user: User
+) -> None:
+    other = User(github_id=202, github_login="outra-pessoa")
+    session.add(other)
+    session.commit()
+    assert user.id is not None and other.id is not None
+    for owner, slug, kind, content in [
+        (user.id, SLUG, TutorKind.CHAT, "minha"),
+        (user.id, SLUG, TutorKind.REVIEW, "revisão"),
+        (user.id, "outro-problema", TutorKind.CHAT, "outro problema"),
+        (other.id, SLUG, TutorKind.CHAT, "de outra pessoa"),
+    ]:
+        session.add(
+            TutorMessage(
+                user_id=owner, problem_slug=slug, role=TutorRole.USER, content=content, kind=kind
+            )
+        )
+    session.commit()
+
+    body = auth_client.get(f"/tutor/history/{SLUG}").json()
+
+    assert [m["content"] for m in body] == ["minha"]
+
+
+def test_history_works_with_the_limit_reached_and_without_api_key(
+    auth_client: TestClient, session: Session, user: User, settings: Settings
+) -> None:
+    _use_settings(
+        settings,
+        llm_provider="anthropic",
+        anthropic_api_key=None,
+        tutor_hourly_token_limit=1000,
+        tutor_daily_token_limit=10_000,
+    )
+    _seed_tokens(session, user, 5000, timedelta(minutes=5))
+
+    resp = auth_client.get(f"/tutor/history/{SLUG}")
+
+    assert resp.status_code == 200
