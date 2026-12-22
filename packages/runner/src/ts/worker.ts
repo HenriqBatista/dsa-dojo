@@ -20,7 +20,14 @@ scope.onmessage = (event: MessageEvent<ToWorker>) => {
       send({ type: 'compile-error', error: loaded.error, logs: loaded.logs });
       return;
     }
-    executeCases(loaded.fn, loaded.console, request.cases, request.compare, (result) => send({ type: 'case', result }));
+    executeCases(
+      loaded.fn,
+      loaded.console,
+      request.cases,
+      request.compare,
+      (result) => send({ type: 'case', result }),
+      request.io,
+    );
     send({ type: 'done', logs: loaded.logs });
   } catch (e) {
     send({ type: 'fatal', error: { message: e instanceof Error ? e.message : String(e) } });

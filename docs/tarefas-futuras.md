@@ -79,7 +79,8 @@ revisão em 21/12/2026.
 - ⬜ **6 trilhas com lição**: Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search e
   Linked List.
 - ⬜ **Cerca de 25 problemas** clássicos, com enunciados originais.
-- ⬜ **Helpers `ListNode` e `TreeNode`** no runner.
+- ✅ **Helpers `ListNode` e `TreeNode`** no runner (ADR 0013): o campo `io` do `meta.json` diz
+  o que converter entre array e nó, em TS e Python, no editor e no `validate-content`.
 
 ## Fase 5: Polimento e deploy
 

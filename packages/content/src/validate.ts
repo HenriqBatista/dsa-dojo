@@ -38,10 +38,18 @@ for (const slug of slugs) {
     const meta = problemMetaSchema.parse(JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')));
     if (meta.slug !== slug) throw new Error(`slug "${meta.slug}" difere da pasta`);
     const cases = testsSchema.parse(JSON.parse(readFileSync(join(dir, 'tests.json'), 'utf8')));
+    const { io } = meta;
+    if (io) {
+      cases.forEach((c, i) => {
+        if (c.input.length !== io.params.length) {
+          throw new Error(`caso ${i + 1}: input tem ${c.input.length} argumento(s), io.params tem ${io.params.length}`);
+        }
+      });
+    }
 
     const runs: [string, () => Promise<CaseResult[]> | CaseResult[]][] = [
-      ['ts', () => runTsReference(dir, meta.functionName.ts, cases)],
-      ['py', () => runPyReference(dir, meta.functionName.py, cases)],
+      ['ts', () => runTsReference(dir, meta.functionName.ts, cases, io)],
+      ['py', () => runPyReference(dir, meta.functionName.py, cases, io)],
     ];
     for (const [lang, run] of runs) {
       try {

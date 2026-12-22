@@ -4,6 +4,9 @@ import type { RunRequest, RunResult } from './types';
 
 export { compare } from './compare';
 export { diffValues } from './diff';
+export { HELPERS_TS_DECLARATIONS } from './helpers/declarations';
+export { decodeArgs, encodeResult, fromList, fromTree, ListNode, TreeNode, toList, toTree } from './helpers/nodes';
+export { HELPERS_PY } from './py/helpers';
 export {
   disposePython,
   PY_DEFAULT_TIMEOUT_MS,

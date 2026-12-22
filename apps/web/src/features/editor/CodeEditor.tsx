@@ -1,5 +1,6 @@
 'use client';
 
+import { HELPERS_TS_DECLARATIONS } from '@dsa-dojo/runner';
 import type { Monaco } from '@monaco-editor/react';
 import { LoaderCircle } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -41,10 +42,34 @@ type CodeEditorProps = {
   onSubmit?: () => void;
   /** Ctrl/Cmd+I: abrir ou fechar o tutor. */
   onToggleTutor?: () => void;
+  /** Classes auxiliares do problema (`meta.helpers`): o TS do editor passa a conhecer ListNode/TreeNode. */
+  helpers?: readonly string[];
 };
 
-export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit, onToggleTutor }: CodeEditorProps) {
+type Disposable = { dispose(): void };
+
+export function CodeEditor({
+  lang,
+  value,
+  onChange,
+  label,
+  onRun,
+  onSubmit,
+  onToggleTutor,
+  helpers = [],
+}: CodeEditorProps) {
   const monacoRef = useRef<Monaco | null>(null);
+  const helpersLib = useRef<Disposable | null>(null);
+  const usesHelpers = helpers.length > 0;
+
+  // As declarações valem para o Monaco inteiro: saem quando o editor desmonta (outro problema pode não ter helpers).
+  useEffect(
+    () => () => {
+      helpersLib.current?.dispose();
+      helpersLib.current = null;
+    },
+    [],
+  );
   // O editor não remonta: os atalhos chamam sempre a versão mais recente dos handlers.
   const handlers = useRef({ onRun, onSubmit, onToggleTutor });
   handlers.current = { onRun, onSubmit, onToggleTutor };
@@ -80,6 +105,10 @@ export function CodeEditor({ lang, value, onChange, label, onRun, onSubmit, onTo
       beforeMount={(monaco) => {
         monacoRef.current = monaco;
         monaco.editor.defineTheme(EDITOR_THEME, buildEditorTheme());
+        helpersLib.current?.dispose();
+        helpersLib.current = usesHelpers
+          ? monaco.typescript.typescriptDefaults.addExtraLib(HELPERS_TS_DECLARATIONS, 'file:///helpers.d.ts')
+          : null;
       }}
       onMount={(editor, monaco) => {
         // Substituem o Ctrl+Enter padrão do Monaco (inserir linha abaixo).

@@ -2,18 +2,18 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import type { CaseResult, CompareMode, TestCase } from '../types';
+import type { CaseResult, CompareMode, IoSpec, TestCase } from '../types';
 import { executeCases, loadFunction } from './execute';
 import { transpileTs } from './transpile';
 
 const twoSumDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'content', 'problems', 'two-sum');
 
-function run(source: string, functionName: string, cases: TestCase[], mode: CompareMode = 'exact') {
+function run(source: string, functionName: string, cases: TestCase[], mode: CompareMode = 'exact', io?: IoSpec) {
   const compiled = transpileTs(source, functionName);
   if (!compiled.ok) throw new Error(compiled.error.message);
   const loaded = loadFunction(compiled.code, functionName);
   const results: CaseResult[] = [];
-  if (loaded.ok) executeCases(loaded.fn, loaded.console, cases, mode, (r) => results.push(r));
+  if (loaded.ok) executeCases(loaded.fn, loaded.console, cases, mode, (r) => results.push(r), io);
   return { loaded, results };
 }
 
@@ -82,5 +82,63 @@ describe('executeCases', () => {
     const { results } = run('export function f() { return () => 1; }', 'f', [{ input: [], expected: 1 }]);
     expect(results[0]?.status).toBe('fail');
     expect(String(results[0]?.got)).toContain('valor não serializável');
+  });
+});
+
+describe('helpers ListNode e TreeNode', () => {
+  const listIo: IoSpec = { params: ['ListNode'], returns: 'ListNode' };
+
+  it('inverte uma lista: a entrada vira ListNode e o retorno volta a array', () => {
+    const source = `export function reverse(head: ListNode | null): ListNode | null {
+  let prev: ListNode | null = null;
+  while (head) {
+    const next = head.next;
+    head.next = prev;
+    prev = head;
+    head = next;
+  }
+  return prev;
+}`;
+    const cases: TestCase[] = [
+      { input: [[1, 2, 3]], expected: [3, 2, 1] },
+      { input: [[]], expected: [] },
+    ];
+    const { results } = run(source, 'reverse', cases, 'exact', listIo);
+    expect(results.map((r) => r.status)).toEqual(['pass', 'pass']);
+    expect(results[0]?.got).toEqual([3, 2, 1]);
+  });
+
+  it('o usuário pode criar nós com new ListNode', () => {
+    const source = 'export function make(n: number): ListNode | null { return new ListNode(n, new ListNode(n + 1)); }';
+    const { results } = run(source, 'make', [{ input: [4], expected: [4, 5] }], 'exact', {
+      params: [null],
+      returns: 'ListNode',
+    });
+    expect(results[0]?.status).toBe('pass');
+  });
+
+  it('espelha uma árvore', () => {
+    const source = `export function mirror(root: TreeNode | null): TreeNode | null {
+  if (!root) return null;
+  [root.left, root.right] = [mirror(root.right), mirror(root.left)];
+  return root;
+}`;
+    const { results } = run(
+      source,
+      'mirror',
+      [{ input: [[4, 2, 7, 1, 3]], expected: [4, 7, 2, null, null, 3, 1] }],
+      'exact',
+      {
+        params: ['TreeNode'],
+        returns: 'TreeNode',
+      },
+    );
+    expect(results[0]).toMatchObject({ status: 'pass', got: [4, 7, 2, null, null, 3, 1] });
+  });
+
+  it('retornar uma lista com ciclo vira erro, sem travar', () => {
+    const source = 'export function loop(head: ListNode | null) { if (head) head.next = head; return head; }';
+    const { results } = run(source, 'loop', [{ input: [[1]], expected: [1] }], 'exact', listIo);
+    expect(results[0]).toMatchObject({ status: 'error', error: { message: 'Error: A lista tem um ciclo' } });
   });
 });

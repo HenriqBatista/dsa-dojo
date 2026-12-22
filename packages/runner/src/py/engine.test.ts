@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPyodide } from 'pyodide';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { TestCase } from '../types';
+import type { IoSpec, TestCase } from '../types';
 import { createPythonEngine, type PythonEngine } from './engine';
 
 // Pyodide real em Node, carregado do node_modules (sem rede).
@@ -17,8 +17,8 @@ beforeAll(async () => {
   engine = createPythonEngine(await loadPyodide({ indexURL }));
 }, 120_000);
 
-function run(code: string, name: string, cases: TestCase[]) {
-  const loaded = engine.load(code, name);
+function run(code: string, name: string, cases: TestCase[], io?: IoSpec) {
+  const loaded = engine.load(code, name, io);
   return { loaded, results: loaded.ok ? cases.map((c, i) => engine.runCase(c, i, 'exact')) : [] };
 }
 
@@ -79,5 +79,52 @@ describe('engine de Python', () => {
   it('função ausente gera erro claro', () => {
     const { loaded } = run('def g():\n    pass\n', 'f', []);
     expect(loaded).toEqual({ ok: false, error: { message: 'A função f não foi encontrada' }, logs: [] });
+  });
+});
+
+describe('helpers ListNode e TreeNode em Python', () => {
+  const listIo: IoSpec = { params: ['ListNode'], returns: 'ListNode' };
+
+  it('inverte uma lista: a entrada vira ListNode e o retorno volta a lista', () => {
+    const code =
+      'def reverse(head: ListNode | None) -> ListNode | None:\n    prev = None\n    while head:\n        head.next, prev, head = prev, head, head.next\n    return prev\n';
+    const { results } = run(
+      code,
+      'reverse',
+      [
+        { input: [[1, 2, 3]], expected: [3, 2, 1] },
+        { input: [[]], expected: [] },
+      ],
+      listIo,
+    );
+    expect(results.map((r) => r.status)).toEqual(['pass', 'pass']);
+    expect(results[0]?.got).toEqual([3, 2, 1]);
+  });
+
+  it('o usuário pode criar nós com ListNode(...)', () => {
+    const code = 'def make(n):\n    return ListNode(n, ListNode(n + 1))\n';
+    const { results } = run(code, 'make', [{ input: [4], expected: [4, 5] }], { params: [null], returns: 'ListNode' });
+    expect(results[0]?.status).toBe('pass');
+  });
+
+  it('espelha uma árvore', () => {
+    const code =
+      'def mirror(root):\n    if root is None:\n        return None\n    root.left, root.right = mirror(root.right), mirror(root.left)\n    return root\n';
+    const { results } = run(code, 'mirror', [{ input: [[4, 2, 7, 1, 3]], expected: [4, 7, 2, null, null, 3, 1] }], {
+      params: ['TreeNode'],
+      returns: 'TreeNode',
+    });
+    expect(results[0]).toMatchObject({ status: 'pass', got: [4, 7, 2, null, null, 3, 1] });
+  });
+
+  it('retornar uma lista com ciclo vira erro, sem travar', () => {
+    const code = 'def loop(head):\n    head.next = head\n    return head\n';
+    const { results } = run(code, 'loop', [{ input: [[1]], expected: [1] }], listIo);
+    expect(results[0]).toMatchObject({ status: 'error', error: { message: 'ValueError: A lista tem um ciclo' } });
+  });
+
+  it('sem io, a entrada continua JSON puro', () => {
+    const { results } = run('def f(xs):\n    return xs\n', 'f', [{ input: [[1, 2]], expected: [1, 2] }]);
+    expect(results[0]?.status).toBe('pass');
   });
 });

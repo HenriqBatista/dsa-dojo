@@ -30,3 +30,4 @@ Status possíveis: `proposta`, `aceita`, `substituída por NNNN`, `abandonada`.
 | [0010](0010-llm-provider-devolve-uso.md)            | `LLMProvider` devolve uso de tokens e eventos        | aceita (provedores em 0012)                    | 2026-12-21 |
 | [0011](0011-contexto-do-tutor-vem-do-web.md)        | O contexto do tutor vem do web; limite por tokens    | aceita                                         | 2026-12-21 |
 | [0012](0012-gemini-como-segundo-provedor.md)        | Gemini como segundo provedor do tutor                | aceita                                         | 2026-12-22 |
+| [0013](0013-helpers-de-lista-e-arvore.md)           | Helpers de lista ligada e árvore com o campo `io`    | aceita                                         | 2026-12-22 |

@@ -12,6 +12,9 @@ src/diff.ts           onde o obtido diverge do esperado (caminhos como [1][0] ou
 src/judge.ts          judgeCase(): compara e monta o CaseResult (igual nas duas linguagens)
 src/result.ts         collectCases(): marca timeout/skipped nos casos que não voltaram
 src/index.ts          run(): escolhe o runner pelo lang
+src/helpers/nodes.ts  ListNode, TreeNode e a conversão array ⇄ nó (decodeArgs, encodeResult)
+src/helpers/declarations.ts  HELPERS_TS_DECLARATIONS: os tipos das classes, para o Monaco
+src/py/helpers.ts     HELPERS_PY: o mesmo em Python (string), usado pelo harness e pelo validate-content
 src/ts/transpile.ts   TS → JS com sucrase (preserva as linhas)
 src/ts/execute.ts     carrega o módulo, captura o console e roda os casos (núcleo puro)
 src/ts/worker.ts      Web Worker que transpila e executa; um postMessage por caso
@@ -51,6 +54,14 @@ scripts/copy-pyodide.mjs  copia o Pyodide e o Worker para apps/web/public/pyodid
    aquece o Worker antes da primeira execução.
 4. O timeout de 3 s começa **depois** que o Python está pronto. O carregamento tem um limite próprio, de
    60 s. No timeout (ou num erro), o Worker é encerrado, e a próxima execução carrega outro.
+
+## ListNode e TreeNode
+
+O `RunRequest.io` (vindo do `meta.io`, ADR 0013) diz quais argumentos e qual retorno converter. Antes
+de cada caso, os arrays viram nós novos; depois, o retorno volta a array, e a comparação e o diff
+seguem iguais. As classes chegam ao código do usuário sem import: no TS, como parâmetros do
+`new Function`; no Python, no namespace do `load`. Um retorno com ciclo vira `status: 'error'`.
+Mudou o formato? Mude `nodes.ts` e `py/helpers.ts` juntos, com testes nas duas linguagens.
 
 O runner devolve todos os casos, com `hidden` marcado. Quem decide o que mostrar dos casos ocultos
 é a tela.
