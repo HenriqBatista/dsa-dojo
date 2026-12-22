@@ -2,6 +2,7 @@
 
 import { CloudOff, LoaderCircle, LogIn, LogOut } from 'lucide-react';
 import Link from 'next/link';
+import { useHydrated } from '@/lib/use-hydrated';
 import { useLogout, useMe } from './use-session';
 
 const cell = 'flex shrink-0 items-center gap-2 border-l border-rule px-4';
@@ -11,8 +12,12 @@ const command = 'font-label text-sm font-semibold uppercase tracking-[0.08em]';
 export function SessionCell() {
   const me = useMe();
   const logout = useLogout();
+  // O servidor não sabe da sessão e sempre renderiza o "verificando". Na hidratação, o cache pode já
+  // ter a resposta de /auth/me (a página hidrata depois que ela chegou): mostrar antes do fim da
+  // hidratação faria o HTML divergir.
+  const hydrated = useHydrated();
 
-  if (me.isPending) {
+  if (!hydrated || me.isPending) {
     return (
       <div role="status" className={`${cell} min-w-26 justify-center text-tone-5`}>
         <LoaderCircle aria-hidden className="size-3.5 motion-safe:animate-spin" strokeWidth={1.75} />
