@@ -69,8 +69,10 @@ revisão em 21/12/2026.
 - ✅ **Adapter do Gemini** (#50, ADR 0012), implementado pelo agente a pedido do Henrique, com os
   mesmos comentários didáticos. `LLM_PROVIDER=gemini` usa a chave grátis do Google AI Studio
   enquanto a `ANTHROPIC_API_KEY` não vem.
-- ⬜ **Gaveta do tutor** no web (Ctrl+I), em streaming. Sem a chave do provedor, a API responde
-  503 `TUTOR_NOT_CONFIGURED`: a gaveta mostra "tutor indisponível" em vez de um erro genérico.
+- ✅ **Gaveta do tutor** no web (Ctrl+I), em streaming, com as dicas no instrumento AJUDA. A
+  conversa volta ao recarregar (`GET /tutor/history/{slug}`, sem limite e sem exigir a chave). Sem
+  a chave do provedor, a API responde 503 `TUTOR_NOT_CONFIGURED`: a gaveta mostra "tutor
+  indisponível" em vez de um erro genérico; sem login, convida a entrar.
 
 ## Fase 4: Conteúdo
 

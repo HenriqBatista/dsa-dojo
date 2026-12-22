@@ -127,7 +127,7 @@ function parseApiReview(value: unknown): ReviewHelp | undefined {
 /** Valida o JSON de progresso da API e converte para o formato local (tempos em ms desde o início). */
 export function parseApiProgress(data: unknown): ProblemProgress {
   if (isRecord(data)) {
-    const { startedAt, openedSteps, solutionOpenedAtMs, solvedAtMs, submissions } = data;
+    const { startedAt, openedSteps, solutionOpenedAtMs, solvedAtMs, hintsUsed, submissions } = data;
     const review = parseApiReview(data.review);
     const start = parseDate(startedAt);
     if (
@@ -135,6 +135,7 @@ export function parseApiProgress(data: unknown): ProblemProgress {
       isRecord(openedSteps) &&
       isMsOrNull(solutionOpenedAtMs) &&
       isMsOrNull(solvedAtMs) &&
+      isNumber(hintsUsed) &&
       Array.isArray(submissions)
     ) {
       return {
@@ -143,6 +144,7 @@ export function parseApiProgress(data: unknown): ProblemProgress {
         solutionOpenedAt: solutionOpenedAtMs,
         submissions: submissions.map((s) => parseApiSubmission(s, start)),
         solvedAt: solvedAtMs,
+        hintsUsed,
         ...(review ? { review } : {}),
       };
     }

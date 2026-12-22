@@ -37,9 +37,12 @@ export default async function ProblemPage({ params }: PageProps<'/problems/[slug
         starters: problem.starters,
       }}
       statement={<MDXRemote source={problem.statement} components={mdxComponents} />}
+      statementSource={problem.statement}
       steps={problem.steps.map((step) => ({
         title: step.title,
         body: <MDXRemote source={step.body} components={mdxComponents} />,
+        // O texto cru vai para o tutor. Não revela nada novo: o corpo já vai renderizado no payload.
+        source: step.body,
       }))}
     />
   );

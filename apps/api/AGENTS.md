@@ -85,6 +85,8 @@ tests/                  pytest; conftest.py com client, banco de teste e FakePro
   com `kind=review` e não conta como dica. O limite soma os tokens de `tutor_messages` em 1 h e
   24 h (`TUTOR_HOURLY_TOKEN_LIMIT`, `TUTOR_DAILY_TOKEN_LIMIT`) e roda como dependência, antes do
   stream abrir.
+  `GET /tutor/history/{slug}` devolve a conversa do chat para a gaveta do web: não chama o LLM, então
+  não passa pelo limite nem exige a chave (o limite fica só nas rotas `POST`).
 - **Regra de aprendizado:** `app/llm/` e `app/tutor/` são implementados pelo **Henrique**. O agente
   escreve o esqueleto (assinaturas, docstrings explicando o que cada parte faz e por quê) e os testes,
   e depois revisa o código dele. **Pergunte antes de escrever implementação nessas pastas.**

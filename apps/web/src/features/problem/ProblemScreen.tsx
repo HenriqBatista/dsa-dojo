@@ -1,8 +1,11 @@
 'use client';
 
 import { Monitor, RotateCcw } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { useMe } from '@/features/auth/use-session';
 import { CodeEditor } from '@/features/editor/CodeEditor';
+import { TutorDrawer } from '@/features/tutor/TutorDrawer';
+import { useTutorChat } from '@/features/tutor/use-tutor-chat';
 import { NextGuardDock } from './NextGuardDock';
 import { ProcedureCard } from './ProcedureCard';
 import { progressInView } from './progress-store';
@@ -19,10 +22,12 @@ import { useRunner } from './use-runner';
 type ProblemScreenProps = {
   problem: ProblemView;
   statement: ReactNode;
+  /** O MDX cru do enunciado, para o contexto do tutor. */
+  statementSource: string;
   steps: RenderedStep[];
 };
 
-export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps) {
+export function ProblemScreen({ problem, statement, statementSource, steps }: ProblemScreenProps) {
   const { slug } = problem.meta;
   const { progress: stored, openStep, openSolution, recordSubmission } = useProblemProgress(slug);
   // Na revisão vencida, o que foi aberto antes do vencimento aparece fechado: reabrir conta como ajuda.
@@ -47,6 +52,45 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
   });
   const submissions = progress?.submissions ?? [];
 
+  // O tutor exige login; enquanto `/auth/me` não responde, a gaveta espera.
+  const me = useMe();
+  const loggedIn = me.isPending ? null : me.data != null;
+  const [tutorOpen, setTutorOpen] = useState(false);
+  // Quem tinha o foco ao abrir a gaveta (o editor, um botão) recebe ele de volta ao fechar.
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const tutor = useTutorChat({
+    slug,
+    enabled: loggedIn === true,
+    readContext: () => ({
+      slug,
+      title: problem.meta.title,
+      statement: statementSource,
+      steps: steps.map((step) => step.source),
+      openedIndices: Object.keys(progress?.openedSteps ?? {}).map(Number),
+      lang,
+      code: read(),
+      report: runner.report,
+    }),
+  });
+
+  const closeTutor = useCallback(() => {
+    setTutorOpen(false);
+    const target = returnFocus.current;
+    returnFocus.current = null;
+    // Depois do render que tira a gaveta: o foco não pode ficar num elemento que sumiu.
+    requestAnimationFrame(() => {
+      if (target?.isConnected) target.focus();
+    });
+  }, []);
+  const toggleTutor = useCallback(() => {
+    if (tutorOpen) {
+      closeTutor();
+      return;
+    }
+    returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setTutorOpen(true);
+  }, [tutorOpen, closeTutor]);
+
   // Carregar uma tentativa do Histórico: troca para a linguagem dela e põe o código no editor.
   const loadSubmission = useCallback(
     (target: Lang, value: string) => {
@@ -58,17 +102,23 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
   const { runVisible, submit } = runner;
 
   // Os mesmos atalhos do editor, fora dele (o Monaco trata os dele e não deixa o evento subir).
+  // Ctrl+I (tutor) vale em qualquer largura; Rodar e Submeter, só onde há editor.
   useEffect(() => {
-    if (!isDesktop) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.defaultPrevented) return;
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
+      if (event.key.toLowerCase() === 'i' && !event.shiftKey) {
+        event.preventDefault();
+        toggleTutor();
+        return;
+      }
+      if (event.key !== 'Enter' || !isDesktop) return;
       event.preventDefault();
       if (event.shiftKey) submit();
       else runVisible();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDesktop, runVisible, submit]);
+  }, [isDesktop, runVisible, submit, toggleTutor]);
 
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-clip">
@@ -79,15 +129,23 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
         openedSteps={openedCount}
         totalSteps={steps.length}
         solutionOpened={(progress?.solutionOpenedAt ?? null) !== null}
+        hintsUsed={progress?.hintsUsed ?? 0}
         attempts={submissions.length}
         solved={(progress?.solvedAt ?? null) !== null}
         phase={runner.phase}
         running={runner.running}
         onRun={runVisible}
         onSubmit={submit}
+        tutorOpen={tutorOpen}
+        onToggleTutor={toggleTutor}
       />
 
-      <div className="flex-1 lg:grid lg:min-h-0 lg:grid-cols-[minmax(27rem,33rem)_1fr] lg:grid-rows-[minmax(0,1fr)]">
+      {/* Com a gaveta aberta: a partir de 80rem ela vira a terceira coluna; abaixo disso, fica por cima. */}
+      <div
+        className={`flex-1 lg:grid lg:min-h-0 lg:grid-cols-[minmax(27rem,33rem)_1fr] lg:grid-rows-[minmax(0,1fr)] ${
+          tutorOpen ? 'xl:grid-cols-[minmax(27rem,33rem)_1fr_24rem]' : ''
+        }`}
+      >
         <div
           data-card-column
           className="lg:grid lg:grid-cols-[3.25rem_1fr] lg:overflow-y-auto lg:border-r lg:border-rule"
@@ -146,6 +204,7 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
                 label={`Editor de ${langNames[lang]} para ${problem.meta.title}`}
                 onRun={runVisible}
                 onSubmit={submit}
+                onToggleTutor={toggleTutor}
               />
             </div>
             <TestPanel
@@ -158,6 +217,19 @@ export function ProblemScreen({ problem, statement, steps }: ProblemScreenProps)
               onLoadSubmission={loadSubmission}
             />
           </section>
+        )}
+
+        {tutorOpen && (
+          <TutorDrawer
+            loggedIn={loggedIn}
+            messages={tutor.messages}
+            loadingHistory={tutor.loadingHistory}
+            historyFailed={tutor.historyFailed}
+            pending={tutor.pending}
+            failure={tutor.failure}
+            onSend={tutor.send}
+            onClose={closeTutor}
+          />
         )}
       </div>
     </div>
