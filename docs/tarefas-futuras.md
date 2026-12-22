@@ -76,6 +76,9 @@ revisão em 21/12/2026.
 
 ## Fase 4: Conteúdo
 
+- ✅ **Telas de trilha e de lição**: `/tracks/[pattern]` mostra a lição (`lesson.mdx`) e os problemas em
+  ordem de dificuldade, com o progresso de cada um. A página inicial é organizada por trilha, e as que
+  ainda não têm conteúdo aparecem como "Em preparação".
 - ⬜ **6 trilhas com lição**: Arrays & Hashing, Two Pointers, Sliding Window, Stack, Binary Search e
   Linked List.
 - ⬜ **Cerca de 25 problemas** clássicos, com enunciados originais.

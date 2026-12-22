@@ -290,7 +290,7 @@ No tema escuro a escala inverte: `tone-0` `oklch(17% 0.006 145)`, `tone-1` `oklc
 
 ### Hierarchy
 
-- **Display** (Barlow Condensed 600, 2.5rem, entrelinha 1, -0.01em): título do problema no topo do cartão e título da lista de problemas.
+- **Display** (Barlow Condensed 600, 2.5rem, entrelinha 1, -0.01em): título do problema no topo do cartão e título das páginas (Trilhas, trilha, Revisão).
 - **Wordmark** (Barlow Condensed 700, 0.9375rem, caixa alta, 0.16em): "DSA Dojo" na faixa do topo.
 - **Title** (Barlow Condensed 600, 0.9375rem, caixa alta, 0.06em): nome de cada linha do checklist e títulos de seção ("Seu código").
 - **Step number** (Barlow Condensed 600, 1.125rem, tabular, `tone-5`): a coluna de números do checklist (0, 1–7, S) e da lista de problemas.
@@ -375,6 +375,12 @@ Uma linha de checklist por submissão, da mais recente para a mais antiga, sobre
 ### Instrumento Estado e selo de resolvido
 
 O terceiro instrumento da faixa do topo, depois de TEMPO e AJUDA: "–" antes da primeira submissão, "n tentativas" depois e, a partir do primeiro Submeter com tudo passando, um check de 14px (traço 2.5) com "Resolvido" em `label` `pass`. Acende uma vez, como AJUDA, quando o problema é resolvido. Na página inicial, cada problema mostra o mesmo selo (check e "Resolvido" em `pass`) ou "Tentado" (`CircleDashed`, `tone-6`), lido do navegador depois da hidratação; sem progresso, nada aparece.
+
+### Trilhas
+
+- **Página inicial:** uma seção por trilha, na ordem de estudo. O nome (Barlow Condensed 600, 1.5rem, link para a trilha) se liga pelo pontilhado ao progresso ("1/5 resolvidos", mono 0.75rem `tone-6`; até o progresso carregar, só "5 problemas"), e os problemas vêm logo abaixo como linhas de checklist, numerados pela posição na trilha.
+- **Em preparação:** a trilha sem lição nem problemas fica em `tone-6`, sem link, com "Em preparação" como resposta.
+- **Tela da trilha** (`/tracks/[pattern]`): coluna única de até 48rem com a volta para as trilhas, o nome em Display, o progresso e o atalho "Ir para os problemas" (só quando há lição); depois as seções "Lição" (MDX na prosa do cartão) e "Problemas", com títulos em Title.
 
 ### Console
 

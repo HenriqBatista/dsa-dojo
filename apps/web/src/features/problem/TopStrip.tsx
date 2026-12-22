@@ -1,5 +1,6 @@
 'use client';
 
+import type { PatternSlug } from '@dsa-dojo/content';
 import { Check, ChevronRight, LoaderCircle, MessageCircleQuestionMark, Play, Send } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode, useState } from 'react';
@@ -11,6 +12,7 @@ import { formatClock, useElapsed } from './use-problem-progress';
 import type { RunnerPhase } from './use-runner';
 
 type TopStripProps = {
+  pattern: PatternSlug;
   patternName: string;
   title: string;
   startedAt: number | null;
@@ -52,6 +54,7 @@ function Instrument({ label, children, pulseKey }: { label: string; children: Re
 
 // Faixa do topo: identificação do cartão, instrumentos (tempo e ajuda) e os comandos.
 export function TopStrip({
+  pattern,
   patternName,
   title,
   startedAt,
@@ -82,7 +85,9 @@ export function TopStrip({
         aria-label="Localização"
         className="hidden min-w-0 items-center gap-1.5 border-l border-rule pl-4 text-sm text-tone-6 md:flex"
       >
-        <span className="truncate">{patternName}</span>
+        <Link href={`/tracks/${pattern}`} className="truncate hover:text-ink hover:underline">
+          {patternName}
+        </Link>
         <ChevronRight aria-hidden className="size-3.5 shrink-0 text-tone-4" strokeWidth={2} />
         <span aria-current="page" className="truncate font-medium text-ink">
           {title}

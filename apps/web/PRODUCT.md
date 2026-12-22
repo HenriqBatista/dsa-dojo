@@ -52,7 +52,7 @@ todos os enunciados são originais.
 
 ## Capabilities and Constraints
 
-- Rotas planejadas: `/`, `/tracks/[slug]`, `/problems/[slug]`, `/review`. A tela de problema tem as
+- Rotas: `/`, `/tracks/[pattern]`, `/problems/[slug]`, `/review`. A tela de problema tem as
   abas Enunciado / Raciocínio / Soluções / Histórico, o editor, o console, os testes e os botões
   Rodar e Submeter. O tutor abre numa gaveta, em streaming.
 - O código do usuário roda **só no navegador** (Web Worker para TS/JS, Pyodide para Python), sempre
@@ -80,8 +80,8 @@ todos os enunciados são originais.
 
 ## Evidence on Hand
 
-- Ainda não há trilhas nem problemas escritos (`packages/content/tracks` e `problems` estão
-  vazios). O primeiro problema será o Two Sum, na Fase 1.
+- O conteúdo ainda está no começo: há o Two Sum, em Arrays & Hashing, e nenhuma lição. As trilhas
+  sem conteúdo aparecem na página inicial como "Em preparação".
 - Não há usuários, depoimentos, métricas nem resultados. Nenhuma tela pode inventar números de
   alunos, taxas de aprovação, depoimentos ou citações.
 - O conteúdo é sempre original: nada copiado de LeetCode, NeetCode ou outros sites.
