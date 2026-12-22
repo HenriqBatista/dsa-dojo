@@ -1,106 +1,123 @@
-# DSA Dojo
+<p align="center">
+  <a href="https://dsa-dojo-project.vercel.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-escuro.png">
+      <img src="docs/images/banner-claro.png" alt="DSA Dojo: aprenda o raciocínio, não a resposta. Ao lado, os sete passos de um problema, com a tampa listrada do passo 4, Gargalo, ainda fechada.">
+    </picture>
+  </a>
+</p>
 
-> **About (EN):** a personal platform to practice data structures & algorithms by learning the _reasoning_ behind each solution: pattern-based tracks, step-by-step guided reasoning, an in-browser editor that runs TypeScript and Python (Web Worker + Pyodide), and a Socratic AI tutor built with Python, FastAPI and the Claude API. Content and UI are in Brazilian Portuguese.
+<p align="center">
+  <b><a href="https://dsa-dojo-project.vercel.app/problems/two-sum">Experimentar no navegador</a></b> ·
+  <a href="#decisões-técnicas">Decisões técnicas</a> ·
+  <a href="docs/como-rodar.md">Como rodar o projeto</a>
+</p>
 
-Plataforma pessoal para estudar **estruturas de dados e algoritmos** aprendendo o _raciocínio_, não só a resposta:
-trilhas por padrão de resolução, problemas com raciocínio guiado passo a passo, editor com execução de TS e Python
-no navegador e um tutor de IA socrático.
+> **In English:** DSA Dojo is a personal platform for practicing data structures and algorithms by learning the _reasoning_ behind each solution. It has step-by-step guided reasoning, an in-browser editor that runs TypeScript and Python, spaced review, and a Socratic AI tutor (Claude or Gemini) that answers with questions instead of code. Built with Next.js, FastAPI and Postgres. The interface is in Brazilian Portuguese.
 
-No ar em **[dsa-dojo-project.vercel.app](https://dsa-dojo-project.vercel.app)** (o login é restrito a uma allowlist).
+![Demonstração: o botão do passo Gargalo é segurado até a tampa abrir, o texto do passo aparece e o código roda, com todos os casos de teste passando](docs/images/demo.gif)
 
-![Tela de problema do Two Sum: o cartão de procedimento à esquerda, com o enunciado aberto e a tampa do próximo passo presa no pé da coluna; o editor e os casos de teste à direita](docs/images/tela-problema.png)
+## Por que existe
+
+Eu entendia os conceitos de estruturas de dados, mas travava na hora de escrever o algoritmo em testes
+técnicos. Decorar respostas não resolve isso: o que falta é o caminho até elas.
+
+O DSA Dojo treina o que fica entre o enunciado e o código. Cada problema é um **cartão de procedimento** com
+sete passos, sempre na mesma ordem: entender, exemplos, força bruta, gargalo, ideia-chave, otimização e
+complexidade.
 
 ## Como funciona
 
-Travar num problema é uma situação anormal, e para situação anormal existe procedimento. Cada problema é um
-**cartão de checklist** que se executa de cima para baixo:
+### A ajuda custa um gesto
 
-- **Enunciado como item 0.** O problema chega aberto: você lê e tenta no editor antes de qualquer ajuda.
-- **Passos sob tampa.** O raciocínio guiado tem sete passos, sempre na mesma ordem: entender → exemplos →
-  força bruta → gargalo → ideia-chave → otimização → complexidade. Cada passo fica fechado sob uma tampa
-  listrada que **só abre segurando** o botão. O atrito é de propósito: faz você tentar mais um pouco antes de
-  pedir ajuda.
-- **Ajuda medida.** Cada passo aberto fica registrado com o momento em que você o abriu, e o instrumento
-  AJUDA no topo acende na hora. Não é punição: é o dado que vai decidir quando o problema volta para revisão.
-- **Soluções como último recurso.** A solução fica no fim do cartão, sob uma tampa vermelha que pede mais
-  tempo segurando, e só sai do servidor quando a tampa sobe.
+Os passos ficam fechados sob uma tampa listrada, que só abre **segurando** o botão. O atrito é de propósito:
+dá tempo de tentar mais um pouco. Cada passo aberto fica registrado, e a solução é sempre o último recurso.
+
+### O código roda no navegador
+
+TypeScript e Python rodam na própria página, sem servidor. **Rodar** testa os casos visíveis; **Submeter**
+testa também os ocultos. Um loop infinito não trava a aba: a execução é encerrada por tempo.
+
+### O tutor de IA pergunta, não responde
+
+O tutor vê o enunciado, os passos já abertos, o código e o resultado dos testes. Com isso, devolve a próxima
+pergunta. Código completo, só se você pedir com todas as letras.
+
+![O tutor ao lado do editor: diante de uma solução O(n²) que passa nos testes, ele elogia a força bruta e pergunta onde ela gasta tempo repetindo trabalho](docs/images/tutor.png)
+
+### O problema volta na hora certa
+
+Quem resolveu com ajuda revê o problema em 3 dias. Quem resolveu sozinho, em 7.
+
+![Tela de revisão: o Two Sum, resolvido com ajuda, agendado para três dias depois](docs/images/revisao.png)
+
+### No tema escuro e no celular
+
+No celular, a tela é para ler e pensar: o editor fica no computador.
 
 <p align="center">
-  <img src="docs/images/tampa-segurando.png" alt="A tampa listrada do passo Gargalo no meio do gesto de segurar: a tinta preta varre o rótulo Segure para abrir" width="560">
+  <img src="docs/images/tela-problema-escuro.png" alt="Tela de problema no tema escuro, com os passos à esquerda, o editor à direita e todos os casos de teste passando" width="74%">
+  <img src="docs/images/celular.png" alt="Tela de problema no celular, com o passo Entender o problema aberto" width="21.5%">
 </p>
 
-Ao lado do cartão fica a **bancada**: o editor (Monaco, em TypeScript ou Python, com o código salvo no
-navegador) e um painel com os casos de teste visíveis. Os casos ocultos rodam só no Submeter.
+**Dá para usar sem conta:** os passos, o editor e os testes funcionam, e o progresso fica no navegador. O tutor
+e a revisão precisam de login com o GitHub, por enquanto restrito a contas autorizadas.
 
-## Telas
+## Por dentro
 
-| Tela de problema, tema escuro                                                                                                                                                        | Celular: ler e pensar                                                                                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![Tela de problema no tema escuro, rolada até os passos: Força bruta aberto aos 6:42, a tampa do passo Gargalo e os passos seguintes travados](docs/images/tela-problema-escuro.png) | ![Tela de problema no celular: o passo Entender o problema aberto, a tampa do passo 2 e os passos seguintes travados](docs/images/celular.png) |
+```mermaid
+flowchart LR
+  subgraph browser["Navegador"]
+    ui["Next.js + Monaco"]
+    ts["Web Worker<br>TypeScript"]
+    py["Web Worker<br>Python (Pyodide)"]
+    ui --> ts
+    ui --> py
+  end
+  ui -->|"/api, com streaming"| api["FastAPI"]
+  api --> db[("Postgres")]
+  api --> llm["Claude ou Gemini"]
+```
 
-No celular, a tela é para **ler e pensar**: enunciado, passos e soluções funcionam, e o código aparece só
-para leitura. Para resolver, o editor fica no computador.
+| Parte     | Tecnologias                                                      |
+| --------- | ---------------------------------------------------------------- |
+| Web       | Next.js, React, TypeScript, Tailwind CSS, Monaco, TanStack Query |
+| API       | Python, FastAPI, SQLModel, Alembic, Postgres                     |
+| IA        | Claude e Gemini, com respostas em streaming (SSE)                |
+| Qualidade | Vitest, pytest, Biome, ruff e GitHub Actions                     |
+| Produção  | Vercel (web), Render (API) e Neon (banco), com smoke test diário |
 
-![Página inicial com a lista de problemas](docs/images/inicio.png)
+## Decisões técnicas
 
-O login é opcional: sem entrar, tudo funciona e o progresso fica no navegador. Entrar com o GitHub guarda
-o progresso, a revisão e o tutor na conta.
+Cada decisão de arquitetura tem um registro curto (ADR) com o contexto, as alternativas e o custo aceito.
+Algumas delas:
 
-![Tela de login: o cartão de procedimento "Entrada", com três passos (entrar com GitHub, autorizar o DSA Dojo e voltar aos problemas), o comando "Entrar com GitHub" e "Continuar sem entrar"](docs/images/login.png)
+- **O código do usuário nunca chega ao servidor para ser executado.** Rodar em Workers no navegador dispensa
+  sandbox e infraestrutura. O custo: os testes ocultos chegam ao cliente, o que é aceitável numa ferramenta de
+  estudo. [ADR 0002](docs/adr/0002-execucao-no-navegador.md)
+- **O tutor não depende de um provedor de IA.** Uma interface mínima separa a lógica do tutor do Claude e do
+  Gemini, e um provedor falso deixa os testes rodarem sem rede e sem gastar tokens.
+  [ADR 0010](docs/adr/0010-llm-provider-devolve-uso.md) · [ADR 0012](docs/adr/0012-gemini-como-segundo-provedor.md)
+- **O limite de uso do tutor é por tokens, não por mensagens.** Assim ele acompanha o custo real, em janelas de
+  1 hora e de 24 horas. [ADR 0011](docs/adr/0011-contexto-do-tutor-vem-do-web.md)
+- **O conteúdo também é testado.** A cada PR que mexe no conteúdo, o CI executa as soluções de referência em
+  TypeScript e Python contra todos os casos de teste. [ADR 0003](docs/adr/0003-conteudo-curado.md)
+
+[Ver todas as decisões](docs/adr/README.md)
 
 ## Estado atual
 
-- ✅ Tela de problema com o cartão de procedimento, as tampas, o trilho de passos e a bancada.
-- ✅ Two Sum completo: enunciado original, raciocínio em 7 passos, 10 casos de teste e soluções comentadas em TS e Python.
-- ✅ Progresso local (passos abertos, solução aberta e código) no navegador.
-- 🟡 **Rodar e Submeter** chegam com o runner (Web Worker + Pyodide), ainda na Fase 1.
-- ✅ **Login com GitHub** (allowlist e cookie JWT), com o banco Postgres da API.
-- ✅ **Deploy**: web na Vercel, API no Render e banco no Neon, com smoke test diário.
-- ⬜ Progresso na API e fila de revisão (Fase 2).
-- ⬜ **Tutor de IA socrático** (Fase 3).
+O app está no ar, e o caminho completo está pronto: resolver, pedir ajuda, submeter, conversar com o tutor e
+revisar. O conteúdo está no começo: hoje há **um problema, o Two Sum**, com enunciado original, sete passos e
+soluções comentadas nas duas linguagens. As telas das trilhas por padrão já existem; o próximo passo é escrever as
+lições e os problemas de cada uma, como Two Pointers, Sliding Window e Binary Search.
 
-O roadmap completo está em [`docs/tarefas-futuras.md`](docs/tarefas-futuras.md).
+O projeto também é o meu laboratório de Python e LLMs, e é desenvolvido com agentes de IA. As regras que eles
+seguem estão no [`AGENTS.md`](AGENTS.md).
 
-## Estrutura
+## Para saber mais
 
-| Pasta              | O que é                                                        |
-| ------------------ | -------------------------------------------------------------- |
-| `apps/web`         | Next.js (App Router) + Tailwind + Monaco                       |
-| `apps/api`         | FastAPI (uv): auth, progresso, tutor de IA                     |
-| `packages/content` | Lições e problemas (MDX/JSON) + validação                      |
-| `packages/runner`  | Execução de código do usuário (Worker + Pyodide), comparadores |
-| `docs/adr`         | Decisões de arquitetura                                        |
-
-## Rodando localmente
-
-Requisitos: Node 20+, pnpm, Python 3.12, [uv](https://docs.astral.sh/uv/), Docker.
-
-```bash
-pnpm install
-docker compose up -d          # Postgres
-pnpm dev                      # web em http://localhost:3000 (o Two Sum fica em /problems/two-sum)
-cd apps/api && uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py   # API em http://localhost:8000
-```
-
-Para o login funcionar localmente:
-
-1. Crie um OAuth App no GitHub (Settings › Developer settings › OAuth Apps), com homepage
-   `http://localhost:3000` e callback `http://localhost:3000/api/auth/callback`. O callback passa pelo
-   rewrite `/api/*` do web, para o cookie ficar no mesmo domínio.
-2. Copie `apps/api/.env.example` para `apps/api/.env` e preencha `GITHUB_CLIENT_ID`,
-   `GITHUB_CLIENT_SECRET` e `ALLOWED_GITHUB_LOGINS` (o seu login do GitHub).
-
-## Qualidade
-
-```bash
-pnpm lint && pnpm typecheck && pnpm test && pnpm validate-content
-cd apps/api && uv run ruff check . && uv run pytest
-```
-
-## Produto, design e decisões
-
-- Produto: [`apps/web/PRODUCT.md`](apps/web/PRODUCT.md)
-- Design system (tokens, tipografia, componentes e regras): [`apps/web/DESIGN.md`](apps/web/DESIGN.md)
-- Roadmap: [`docs/tarefas-futuras.md`](docs/tarefas-futuras.md)
-- Decisões de arquitetura: [`docs/adr/`](docs/adr/README.md)
-- Instruções para agentes de IA: [`AGENTS.md`](AGENTS.md)
+- [Como rodar o projeto](docs/como-rodar.md)
+- [Roadmap](docs/tarefas-futuras.md)
+- [Produto](apps/web/PRODUCT.md) e [design system](apps/web/DESIGN.md)
+- [Guia de LLMs e do tutor](docs/guias/llm-e-tutor.md)

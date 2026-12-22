@@ -22,7 +22,7 @@ apps/web/          Frontend: Next.js (App Router) + Tailwind + Monaco         �
 apps/api/          Backend: Python + FastAPI (uv) + SQLModel + tutor de IA     → ver apps/api/AGENTS.md
 packages/runner    Execução do código do usuário (Worker + Pyodide), comparadores → ver packages/runner/AGENTS.md
 packages/content   Trilhas e problemas (MDX/JSON), schema Zod e validação     → ver packages/content/AGENTS.md
-docs/              tarefas-futuras.md (roadmap) e adr/ (decisões)
+docs/              como-rodar.md (setup), tarefas-futuras.md (roadmap) e adr/ (decisões)
 ```
 
 JS/TS: **pnpm workspaces**, com os pacotes internos importados como `@dsa-dojo/runner` e
